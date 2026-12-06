@@ -83,6 +83,9 @@ main{padding:16px;max-width:760px;margin:auto}
 .diko{display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:18px;border-radius:16px;cursor:pointer;
  background:linear-gradient(135deg,#2a2110,#15110a);border:1px solid #5a4a22}
 .diko .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:linear-gradient(180deg,#f6d77c,#d4a838);flex:none}
+.diko .ic.av{background:none;padding:0}.diko .ic.av svg,.bava svg{width:100%;height:100%;display:block}
+.brow{align-self:flex-end;display:flex;align-items:flex-end;gap:8px;max-width:92%}.brow .msg{max-width:100%}
+.bava{width:34px;height:34px;flex:none}
 .diko .lt{flex:1}.diko .lt b{font-size:17px;display:block}.diko .lt small{color:var(--mut)}
 #chat{display:flex;flex-direction:column;gap:10px;padding-bottom:150px}
 .msg{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.8;font-size:15px}
@@ -122,6 +125,8 @@ main{padding:16px;max-width:760px;margin:auto}
 <script>
 const API = "https://vip-club.abdelmalekilyes213.workers.dev";
 const DIKO = "https://sexou-bot.abdelmalekilyes213.workers.dev";
+const DIKO_AVATAR = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="48" fill="#0f0d0a" stroke="#e8c25a" stroke-width="3"/><rect x="24" y="34" width="52" height="42" rx="12" fill="#e8c25a"/><path d="M22 36 a28 18 0 0 1 56 0z" fill="#1d1a14" stroke="#e8c25a" stroke-width="2"/><path d="M22 36 h-12 a4 4 0 0 0 0 6 h14z" fill="#1d1a14" stroke="#e8c25a" stroke-width="2"/><circle cx="50" cy="21" r="3" fill="#e8c25a"/><rect x="29" y="44" width="42" height="13" rx="6" fill="#0f0d0a"/><rect x="33" y="47" width="14" height="7" rx="3" fill="#e8c25a"/><rect x="53" y="47" width="14" height="7" rx="3" fill="#e8c25a"/><path d="M41 66 q9 6 18 0" fill="none" stroke="#0f0d0a" stroke-width="3" stroke-linecap="round"/></svg>';
+
 const LESSONS = [
   { id: "hasab-natayej", name: "حساب النتائج", icon: "📊", file: "data/hasab-natayej.json" },
   { id: "mizania", name: "الميزانية", icon: "⚖️", soon: true },
@@ -251,7 +256,7 @@ async function route() {
     setHeader("VIP Club", "أستاذ الشارع · Gestion", false);
     v.innerHTML =
       '<div class="hello"><h2>مرحبا ' + esc(USER.name.split(" ")[0]) + ' 👑</h2><span>' + esc(USER.name) + ' · ' + esc(USER.grp) + '</span></div>' +
-      '<div class="diko" data-go="#/diko"><div class="ic">🤖</div><div class="lt"><b>المساعد Diko</b><small>سقسيه على الوحدة 8 و 9</small></div><span class="chev">‹</span></div>' +
+      '<div class="diko" data-go="#/diko"><div class="ic av">' + DIKO_AVATAR + '</div><div class="lt"><b>المساعد Diko</b><small>سقسيه على الوحدة 8 و 9</small></div><span class="chev">‹</span></div>' +
       '<div class="sec">الدروس</div>' +
       LESSONS.map((l) => l.soon
         ? '<div class="lesson lock"><div class="ic">' + l.icon + '</div><div class="lt"><b>' + l.name + '</b><small>قريبا</small></div><span>🔒</span></div>'
@@ -323,7 +328,12 @@ function dikoView(v) {
 function addMsg(chat, t, c) {
   const d = document.createElement("div");
   d.className = "msg " + c; d.textContent = t;
-  chat.appendChild(d); window.scrollTo(0, document.body.scrollHeight);
+  if (c === "bot" || c === "err") {
+    const row = document.createElement("div"); row.className = "brow";
+    const a = document.createElement("div"); a.className = "bava"; a.innerHTML = DIKO_AVATAR;
+    row.appendChild(d); row.appendChild(a); chat.appendChild(row);
+  } else chat.appendChild(d);
+  window.scrollTo(0, document.body.scrollHeight);
   return d;
 }
 document.addEventListener("click", (e) => {
