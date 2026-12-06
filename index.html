@@ -150,11 +150,17 @@ const ERR = {
   bad_request: "اكتب الكود كامل (6 حروف).",
   net: "ما كانش أنترنت. عاود من بعد.",
 };
+// fetch بحد زمني: إذا السيرفر ما جاوبش، ما نبقاوش نستناو (الشاشة السوداء)
+function fetchT(url, opt, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  return fetch(url, Object.assign({}, opt, { signal: c.signal })).finally(() => clearTimeout(t));
+}
 async function apiLogin(code) {
-  const r = await fetch(API + "/api/login", {
+  const r = await fetchT(API + "/api/login", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code, device: deviceId() }),
-  });
+  }, 8000);
   return r.json();
 }
 function showLogin(msg) {
@@ -301,10 +307,10 @@ function dikoView(v) {
     DIKO_LOG.push({ c: "me", t: q }); addMsg(chat, q, "me");
     const w = addMsg(chat, "…", "bot");
     try {
-      const r = await fetch(DIKO + "/ask", {
+      const r = await fetchT(DIKO + "/ask", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ q, code: store.get("vip_code") || "", device: deviceId(), prev: DIKO_PREV }),
-      });
+      }, 60000);
       const d = await r.json();
       if (d.error) { w.className = "msg err"; w.textContent = d.error; DIKO_LOG.push({ c: "err", t: d.error }); }
       else { w.textContent = d.answer; DIKO_PREV = { q, a: d.answer }; DIKO_LOG.push({ c: "bot", t: d.answer }); }
