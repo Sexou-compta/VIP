@@ -79,6 +79,24 @@ main{padding:16px;max-width:760px;margin:auto}
 .nav button:disabled{opacity:.3}
 .foot{text-align:center;color:#5d5747;font-size:12px;margin:26px 0 10px}
 .loading{text-align:center;color:var(--mut);padding:40px}
+/* Diko */
+.diko{display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:18px;border-radius:16px;cursor:pointer;
+ background:linear-gradient(135deg,#2a2110,#15110a);border:1px solid #5a4a22}
+.diko .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:linear-gradient(180deg,#f6d77c,#d4a838);flex:none}
+.diko .lt{flex:1}.diko .lt b{font-size:17px;display:block}.diko .lt small{color:var(--mut)}
+#chat{display:flex;flex-direction:column;gap:10px;padding-bottom:150px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.8;font-size:15px}
+.msg.me{align-self:flex-start;background:linear-gradient(180deg,#f6d77c,#d4a838);color:#1a1305;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.err{align-self:flex-end;background:#2a1412;border:1px solid #5a2620;color:#f1c4bf}
+.msg.hint{align-self:center;background:none;color:var(--mut);font-size:13px;text-align:center}
+.ask{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(10,9,7,.96);border-top:1px solid var(--line)}
+.ask form{display:flex;gap:8px;max-width:760px;margin:auto}
+.ask textarea{flex:1;resize:none;border-radius:14px;border:1.5px solid var(--line);background:#100e0b;color:var(--txt);padding:10px 12px;font:inherit;font-size:15px;outline:none}
+.ask textarea:focus{border-color:var(--gold)}
+.ask button{border:0;border-radius:14px;padding:0 18px;font:inherit;font-weight:700;font-size:16px;color:#1a1305;background:linear-gradient(180deg,#f6d77c,#d4a838)}
+.ask button:disabled{opacity:.5}
+.ask .left{max-width:760px;margin:0 auto 6px;font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -103,6 +121,7 @@ main{padding:16px;max-width:760px;margin:auto}
 
 <script>
 const API = "https://vip-club.abdelmalekilyes213.workers.dev";
+const DIKO = "https://sexou-bot.abdelmalekilyes213.workers.dev";
 const LESSONS = [
   { id: "hasab-natayej", name: "حساب النتائج", icon: "📊", file: "data/hasab-natayej.json" },
   { id: "mizania", name: "الميزانية", icon: "⚖️", soon: true },
@@ -226,6 +245,7 @@ async function route() {
     setHeader("VIP Club", "أستاذ الشارع · Gestion", false);
     v.innerHTML =
       '<div class="hello"><h2>مرحبا ' + esc(USER.name.split(" ")[0]) + ' 👑</h2><span>' + esc(USER.name) + ' · ' + esc(USER.grp) + '</span></div>' +
+      '<div class="diko" data-go="#/diko"><div class="ic">🤖</div><div class="lt"><b>المساعد Diko</b><small>سقسيه على الوحدة 8 و 9</small></div><span class="chev">‹</span></div>' +
       '<div class="sec">الدروس</div>' +
       LESSONS.map((l) => l.soon
         ? '<div class="lesson lock"><div class="ic">' + l.icon + '</div><div class="lt"><b>' + l.name + '</b><small>قريبا</small></div><span>🔒</span></div>'
@@ -234,6 +254,7 @@ async function route() {
       '<div class="foot">VIP Club · أستاذ الشارع</div>';
     return;
   }
+  if (h[0] === "diko") { dikoView(v); return; }
   const l = LESSONS.find((x) => x.id === h[1] && !x.soon);
   if (!l) { location.hash = ""; return; }
   v.innerHTML = '<div class="loading">…</div>';
@@ -261,6 +282,43 @@ async function route() {
       '<button ' + (i < exs.length - 1 ? 'data-go="#/e/' + l.id + '/' + exs[i + 1].n + '"' : "disabled") + '>اللي بعد ←</button>' +
       '</div>';
   }
+}
+// ---------- المساعد Diko ----------
+let DIKO_LOG = [], DIKO_PREV = null;
+function dikoView(v) {
+  setHeader("المساعد Diko", "يجاوب على الوحدة 8 و 9", true);
+  v.innerHTML = '<div id="chat"></div>' +
+    '<div class="ask"><div class="left" id="dleft">7 أسئلة في النهار · بلا صور</div>' +
+    '<form id="dform"><textarea id="dq" rows="2" maxlength="500" placeholder="اكتب سؤالك على الوحدة 8 ولا 9..."></textarea><button id="dsend">ابعث</button></form></div>';
+  const chat = $("chat");
+  if (!DIKO_LOG.length) DIKO_LOG.push({ c: "hint", t: "أنا Diko 🤖 سقسيني على تحليل النتائج حسب الطبيعة ولا حسب الوظيفة." });
+  DIKO_LOG.forEach((m) => addMsg(chat, m.t, m.c));
+  $("dform").onsubmit = async (e) => {
+    e.preventDefault();
+    const q = $("dq").value.trim();
+    if (!q) return;
+    $("dq").value = ""; $("dsend").disabled = true;
+    DIKO_LOG.push({ c: "me", t: q }); addMsg(chat, q, "me");
+    const w = addMsg(chat, "…", "bot");
+    try {
+      const r = await fetch(DIKO + "/ask", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ q, code: store.get("vip_code") || "", device: deviceId(), prev: DIKO_PREV }),
+      });
+      const d = await r.json();
+      if (d.error) { w.className = "msg err"; w.textContent = d.error; DIKO_LOG.push({ c: "err", t: d.error }); }
+      else { w.textContent = d.answer; DIKO_PREV = { q, a: d.answer }; DIKO_LOG.push({ c: "bot", t: d.answer }); }
+      if (d.left !== undefined) $("dleft").textContent = "باقيلك " + d.left + " أسئلة اليوم";
+    } catch (err) { w.className = "msg err"; w.textContent = ERR.net; }
+    $("dsend").disabled = false;
+    window.scrollTo(0, document.body.scrollHeight);
+  };
+}
+function addMsg(chat, t, c) {
+  const d = document.createElement("div");
+  d.className = "msg " + c; d.textContent = t;
+  chat.appendChild(d); window.scrollTo(0, document.body.scrollHeight);
+  return d;
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-go]");
