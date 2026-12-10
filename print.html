@@ -16,6 +16,12 @@ input,select,button{font:inherit;padding:9px 12px;border-radius:8px;border:1px s
 button{background:#d4af37;color:#111;border:0;font-weight:700;cursor:pointer}
 label{display:flex;align-items:center;gap:6px;font-size:14px}
 #info{padding:10px 14px;color:#aaa;font-size:14px}
+#imp{display:none;margin:12px auto;max-width:640px;background:#14141c;border:1px solid #2a2a36;border-radius:12px;padding:14px}
+#imp.on{display:block}#imp h2{margin:0 0 8px;font-size:16px;color:#d4af37}
+#imp .g{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #22222c}
+#imp .g span{flex:1}#imp .g input[type=text]{width:90px;text-align:center;direction:ltr}
+#imp .mut{color:#888;font-size:13px}#imp .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button.s2{background:#2a2a36;color:#eee}
 /* sheet */
 #sheet{display:grid;grid-template-columns:1fr 1fr;gap:0;width:210mm;margin:12px auto;background:#fff;color:#111;padding:6mm}
 .card{height:55mm;border:1px dashed #999;padding:3.5mm 4mm;display:flex;gap:3mm;align-items:center;break-inside:avoid;page-break-inside:avoid;position:relative}
@@ -47,6 +53,14 @@ label{display:flex;align-items:center;gap:6px;font-size:14px}
   <label><input type="checkbox" id="onlyNew" checked> غير اللي ما دخلوش مزال</label>
   <button id="load">جيب</button>
   <button id="prt">Imprimer / PDF</button>
+  <button id="impBtn" class="s2">📥 استيراد من Gestion</button>
+</div>
+<div id="imp">
+  <h2>📥 زيد التلاميذ من Gestion</h2>
+  <div class="mut">1) اكتب كلمة السر الفوق · 2) اختار ملف النسخة الاحتياطية تاع Gestion · 3) علّم على الأفواج · 4) «زيد لـ VIP»</div>
+  <div class="row"><input type="file" id="impFile" accept=".json,.txt,application/json,text/plain"></div>
+  <div id="impG"></div>
+  <div class="row"><button id="impGo" style="display:none">زيد لـ VIP</button><span id="impMsg" class="mut"></span></div>
 </div>
 <div id="info">اكتب كلمة السر وانقر «جيب».</div>
 <div id="sheet"></div>
@@ -93,6 +107,53 @@ $("grp").onchange = render;
 $("onlyNew").onchange = render;
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") load(); });
 $("prt").onclick = () => window.print();
+
+/* ---------- import from the Gestion app backup ---------- */
+let GEST = [];
+const DEF = { "الفوج الاول": "G1", "الفوج الأول": "G1", "الفوج الثاني": "G2", "الفوج الثالث": "G3", "الفوج الرابع": "G4", "Particulier": "P" };
+$("impBtn").onclick = () => $("imp").classList.toggle("on");
+$("impFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    GEST = (d.groups || []).filter((g) => (g.students || []).length);
+    let nh = 0;
+    $("impG").innerHTML = GEST.map((g, i) => {
+      const code = DEF[g.name.trim()] || (g.type === "holiday" ? "H" + (++nh) : "G" + (i + 1));
+      return '<label class="g"><input type="checkbox" data-i="' + i + '"' + (g.type === "holiday" ? "" : " checked") + '>' +
+        '<span>' + esc(g.name) + ' <b class="mut">(' + g.students.length + ' تلميذ' + (g.type === "holiday" ? " · عطلة" : "") + ')</b></span>' +
+        'الفوج في VIP: <input type="text" data-c="' + i + '" value="' + esc(code) + '"></label>';
+    }).join("");
+    $("impGo").style.display = ""; $("impMsg").textContent = "";
+  } catch (err) { $("impMsg").textContent = "هذا ماشي ملف Gestion."; }
+};
+$("impGo").onclick = async () => {
+  const pw = $("pw").value; if (!pw) { $("impMsg").textContent = "اكتب كلمة السر الفوق."; return; }
+  let have;
+  try {
+    const r = await (await fetch(API + "/api/admin/list", { headers: { "X-Admin-Password": pw } })).json();
+    if (!r.ok) { $("impMsg").textContent = "كلمة السر غالطة."; return; }
+    have = new Set(r.students.map((s) => s.name.trim() + "|" + s.grp));
+  } catch (e) { $("impMsg").textContent = "ما كانش أنترنت."; return; }
+  const todo = [];
+  document.querySelectorAll("#impG input[type=checkbox]:checked").forEach((c) => {
+    const i = +c.dataset.i, grp = document.querySelector('[data-c="' + i + '"]').value.trim().toUpperCase();
+    if (grp) GEST[i].students.forEach((st) => { const k = st.name.trim() + "|" + grp; if (!have.has(k)) { have.add(k); todo.push({ name: st.name.trim(), grp }); } });
+  });
+  if (!todo.length) { $("impMsg").textContent = "كامل موجودين في VIP من قبل ✅"; load(); return; }
+  $("impGo").disabled = true; let ok = 0, bad = 0;
+  for (const t of todo) {
+    $("impMsg").textContent = "راني نزيد… " + (ok + bad + 1) + " / " + todo.length;
+    try {
+      const r = await (await fetch(API + "/api/admin/add", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Password": pw }, body: JSON.stringify(t) })).json();
+      r.ok ? ok++ : bad++;
+    } catch (e) { bad++; }
+  }
+  $("impGo").disabled = false;
+  $("impMsg").textContent = "✅ تزادو " + ok + " تلميذ" + (bad ? " · ❌ " + bad + " ما تزادوش (عاود انقر باش تكمّل)" : "") + ". البطاقات راهم تحت.";
+  try { sessionStorage.setItem("pw", pw); } catch (e) {}
+  $("onlyNew").checked = true; $("grp").value = ""; load();
+};
 if ($("pw").value) load();
 </script>
 </body>
