@@ -6,12 +6,15 @@ const CHUNK = 400000;
 
 // WebSocket that reconnects by itself and splits big messages into pieces
 function SXNet(url, h) {
-  let ws = null, closed = false, retry = 0;
+  let ws = null, closed = false, retry = 0, lastIn = Date.now(), rT = null;
   const parts = {};
   function open() {
+    clearTimeout(rT);
     ws = new WebSocket(url);
-    ws.onopen = () => { retry = 0; h.onOpen && h.onOpen(); };
+    lastIn = Date.now();
+    ws.onopen = () => { retry = 0; lastIn = Date.now(); h.onOpen && h.onOpen(); };
     ws.onmessage = (e) => {
+      lastIn = Date.now();
       let m; try { m = JSON.parse(e.data); } catch (_) { return; }
       if (m.t === "ck") {
         const c = parts[m.id] || (parts[m.id] = { n: m.n, got: 0, d: [] });
@@ -23,7 +26,7 @@ function SXNet(url, h) {
     ws.onclose = (e) => {
       h.onClose && h.onClose(e.code);
       if (closed || e.code === 4001 || e.code === 4003) return;
-      setTimeout(open, Math.min(8000, 700 * ++retry));
+      rT = setTimeout(open, Math.min(8000, 700 * ++retry));
     };
     ws.onerror = () => {};
   }
@@ -35,6 +38,25 @@ function SXNet(url, h) {
     for (let i = 0; i < n; i++) ws.send(JSON.stringify({ t: "ck", id, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) }));
     return true;
   }
+  // الهاتف ساعات يفقد الاتصال بلا ما يحس: نبعثو ping، وإذا ما جا والو 15 ثانية نعاودو نتصلو
+  setInterval(() => {
+    if (closed || !ws) return;
+    if (ws.readyState === 1) {
+      try { ws.send('{"t":"ping"}'); } catch (_) {}
+      if (Date.now() - lastIn > 15000) {
+        const old = ws; old.onclose = null; old.onmessage = null;
+        try { old.close(); } catch (_) {}
+        h.onClose && h.onClose(1006);
+        open();
+      }
+    }
+  }, 5000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !closed && ws && ws.readyState === 1 && Date.now() - lastIn > 8000) {
+      const old = ws; old.onclose = null; old.onmessage = null; try { old.close(); } catch (_) {}
+      h.onClose && h.onClose(1006); open();
+    }
+  });
   open();
   return { send, close() { closed = true; ws && ws.close(); }, get ready() { return !!ws && ws.readyState === 1; } };
 }
