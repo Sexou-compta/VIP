@@ -154,14 +154,14 @@ function syncNow() {
 // إطار التلاميذ: مستطيل ثابت في الشاشة، التلاميذ يشوفو واش تحتو برك
 const RATIO = 2.2;
 let FR = null; try { FR = JSON.parse(localStorage.getItem("sxl_frame") || "null"); } catch (_) {}
-let frOn = FR ? FR.on !== false : true;
+let frOn = !!(FR && FR.v2 && FR.on);
 function frRect(W, H) {
   if (!FR || !FR.w) FR = { on: frOn, x: W * 0.15, w: W * 0.7 };
   let w = Math.max(240, Math.min(FR.w, W - 20, (H - 70) * RATIO)), h = w / RATIO;
   let x = Math.max(10, Math.min(FR.x, W - w - 10)), y = FR.y == null ? (H - h) / 2 : Math.max(60, Math.min(FR.y, H - h - 10));
   return { x, y, w, h };
 }
-function frSave() { try { localStorage.setItem("sxl_frame", JSON.stringify(Object.assign({}, FR, { on: frOn }))); } catch (_) {} }
+function frSave() { try { localStorage.setItem("sxl_frame", JSON.stringify(Object.assign({}, FR, { on: frOn, v2: true }))); } catch (_) {} }
 let fT = 0, lastDraft = null, laserT = 0, lastView = "", lastViewMsg = null;
 const SXL = {
   changed() { if (!syncT) syncT = setTimeout(syncNow, 120); },
