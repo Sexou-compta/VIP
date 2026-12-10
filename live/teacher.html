@@ -130,7 +130,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <input type="file" id="fPdf" accept="application/pdf" hidden>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 
-<script src="render.js?v=11"></script>
+<script src="render.js?v=12"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -308,7 +308,7 @@ const TPL=[{"k": "journal", "g": "أعمال نهاية السنة", "n": "قي�
 function insertTable(k){
  const t=TPL.find(x=>x.k===k),S=SX_SHEET,ink=isDark()?'#f3f3f6':'#1a1a1a';
  const mk=(cells,title)=>({t:'table',id:nid(),title,cw:t.cw.map(w=>Math.round(w*.85)),cells,rh:34,fs:TBF[1],c:ink});
- const n=t.cells.length,maxR=Math.floor((S.h-40)/30)-(t.title?1:0);
+ const n=t.cells.length,maxR=999;
  if(n<=maxR){const o=mk(t.cells.map(r=>r.slice()),t.title);let s=tSize(o);const kk=Math.min((S.w-40)/s.w,(S.h-40)/s.h,1.6);
   o.cw=o.cw.map(w=>w*kk);o.rh*=kk;o.fs=Math.max(9,o.fs*kk*1.08);s=tSize(o);o.x=S.x+S.w/2-s.w/2;o.y=S.y+Math.max(20,(S.h-s.h)/2);
   pushHist();P().objs.push(o);setTool('select');sel=o;close();dirty=true;save();ui();tableEditor(o,true);return}
@@ -497,7 +497,7 @@ setTool('pen');
 (function loop(){if(dirty||laser.length){dirty=false;draw()}requestAnimationFrame(loop)})();
 }
 </script>
-<script src="net.js?v=11"></script>
-<script src="teacher-live.js?v=11"></script>
+<script src="net.js?v=12"></script>
+<script src="teacher-live.js?v=12"></script>
 </body>
 </html>
