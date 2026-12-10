@@ -136,7 +136,7 @@ export class LiveRoom extends DurableObject {
 
   async fetch(req) {
     const url = new URL(req.url);
-    if (url.pathname === "/status") return Response.json({ live: this.live, count: this.people().length });
+    if (url.pathname === "/status") return Response.json({ live: this.live, count: this.people().length, teacher: !!this.teacher(), view: this.view ? { x: Math.round(this.view.x), y: Math.round(this.view.y), w: Math.round(this.view.w), h: Math.round(this.view.h), age: Math.round((Date.now() - (this.viewAt || 0)) / 1000) } : null });
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
     let who = null;
@@ -226,7 +226,7 @@ export class LiveRoom extends DurableObject {
       case "draft": case "laser":
         if (this.live) this.toStudents(m); break;
       case "view":
-        this.view = m; if (this.live) this.toStudents(m); break;
+        this.view = m; this.viewAt = Date.now(); if (this.live) this.toStudents(m); break;
       case "audio":
         this.audio = m.a || null; this.toAll({ t: "audio", a: this.audio }); break;
       case "live":
