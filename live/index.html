@@ -92,8 +92,8 @@ form button:disabled,textarea:disabled{opacity:.5}
 </div>
 <audio id="au" autoplay playsinline></audio>
 
-<script src="render.js?v=3"></script>
-<script src="net.js?v=3"></script>
+<script src="render.js?v=4"></script>
+<script src="net.js?v=4"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -150,12 +150,12 @@ function onMsg(m) {
       if (!m.on) { ov('<div class="ico">👋</div><h2>الحصة كملت</h2><p>يعطيك الصحة! نتلاقاو في الحصة الجاية.</p><a class="big" href="../">رجوع لـ VIP</a>'); pill(false, "كملت"); stopAudio(); AUDIO = null; return; }
       FEED = []; MINE = []; chatUi(); screen(); break;
     case "full": board = { cur: m.cur || 0, pages: m.pages || [] }; draft = null; if (follow) fit(); dirty = true; break;
-    case "patch": if (applyPatch(board, m)) dirty = true; break;
+    case "patch": if (applyPatch(board, m)) { dirty = true; refollow(); } break;
     case "cur": board.cur = m.i; follow = true; $("#follow").style.display = "none"; dirty = true; break;
     case "asset": SX_ASSETS[m.id] = m.d; dirty = true; break;
-    case "draft": draft = m.o; dirty = true; break;
-    case "laser": { const now = performance.now(), n = m.pts.length; m.pts.forEach((p, i) => laser.push({ x: p[0], y: p[1], t: now - (n - 1 - i) * 12 })); break; }
-    case "view": tv = m; if (follow) fit(); break;
+    case "draft": draft = m.o; if (m.o) refollow(); dirty = true; break;
+    case "laser": { refollow(); const now = performance.now(), n = m.pts.length; m.pts.forEach((p, i) => laser.push({ x: p[0], y: p[1], t: now - (n - 1 - i) * 12 })); break; }
+    case "view": { const moved = !tv || Math.abs(m.x - tv.x) > 3 || Math.abs(m.y - tv.y) > 3 || Math.abs(m.w - tv.w) > 3; tv = m; if (follow) fit(); else if (moved) refollow(); break; }
     case "audio": AUDIO = m.a; syncAudio(); break;
     case "chat": CHAT = m.open; chatUi(); break;
     case "feed": FEED.push(m.m); if (FEED.length > 200) FEED.shift(); if ($("#chat").classList.contains("min")) { unread++; } chatUi(true); break;
@@ -197,8 +197,8 @@ document.fonts && document.fonts.load("16px Cairo").then(() => document.fonts.lo
 // the student can look closer, then come back to the teacher's view
 const ptrs = new Map(); let pan = null, pinch = null;
 const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-function unfollow() { if (follow) { follow = false; $("#follow").style.display = "block"; } clearTimeout(idleT); idleT = setTimeout(refollow, 10000); }
-function refollow() { follow = true; $("#follow").style.display = "none"; fit(); }
+function unfollow() { if (follow) { follow = false; $("#follow").style.display = "block"; } }
+function refollow() { if (follow) return; follow = true; $("#follow").style.display = "none"; fit(); }
 cv.addEventListener("pointerdown", (e) => {
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   ptrs.set(e.pointerId, pos(e));
@@ -221,7 +221,7 @@ cv.addEventListener("wheel", (e) => {
   e.preventDefault(); const s = pos(e), k = Math.exp(-e.deltaY * 0.01), z = Math.max(0.1, Math.min(8, view.z * k));
   const wx = s.x / view.z + view.x, wy = s.y / view.z + view.y; view = { z, x: wx - s.x / z, y: wy - s.y / z }; unfollow(); dirty = true;
 }, { passive: false });
-$("#follow").onclick = () => { clearTimeout(idleT); refollow(); };
+$("#follow").onclick = () => { follow = false; refollow(); };
 let rotOff = false;
 function rotUi() { $("#rot").classList.toggle("on", LIVE && joined && !rotOff && innerWidth < 700); }
 $("#rotX").onclick = () => { rotOff = true; rotUi(); };
