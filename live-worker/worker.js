@@ -201,6 +201,7 @@ export class LiveRoom extends DurableObject {
       this.parts.delete(key);
       try { m = JSON.parse(c.d.join("")); } catch (_) { return; }
     }
+    if (m.t === "ping") { this.send(ws, '{"t":"pong"}'); return; }
     const w = this.socks.get(ws);
     if (!w) return;
     if (w.role === "teacher") this.fromTeacher(m); else this.fromStudent(ws, w, m);
