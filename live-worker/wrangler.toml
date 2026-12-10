@@ -1,14 +1,14 @@
 # vip-live — الحصة المباشرة
 name = "vip-live"
 main = "worker.js"
-compatibility_date = "2026-11-01"
+compatibility_date = "2025-10-01"
 workers_dev = true
 
 # نفس قاعدة البيانات تاع VIP (يقرا الأكواد برك، ويزيد جدولين للحضور)
 [[d1_databases]]
 binding = "DB"
 database_name = "vip-club-db"
-database_id = "REPLACE_WITH_VIP_DATABASE_ID"
+database_id = "8ae56165-de27-4275-9931-55617161e430"
 
 [[durable_objects.bindings]]
 name = "ROOM"
@@ -19,7 +19,7 @@ tag = "v1"
 new_sqlite_classes = ["LiveRoom"]
 
 [vars]
-RTC_APP_ID = "REPLACE_WITH_REALTIME_APP_ID"
+RTC_APP_ID = "926d07e658c240fb5b774a800fd06937"
 
 # الأسرار (تتحط في Cloudflare برك، ماشي هنا):
 #   ADMIN_PASSWORD = نفس كلمة السر تاع VIP
