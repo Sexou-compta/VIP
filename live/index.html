@@ -92,8 +92,8 @@ form button:disabled,textarea:disabled{opacity:.5}
 </div>
 <audio id="au" autoplay playsinline></audio>
 
-<script src="render.js?v=6"></script>
-<script src="net.js?v=6"></script>
+<script src="render.js?v=7"></script>
+<script src="net.js?v=7"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -223,7 +223,7 @@ cv.addEventListener("wheel", (e) => {
 }, { passive: false });
 $("#follow").onclick = () => { follow = false; refollow(); };
 let rotOff = false;
-function rotUi() { $("#rot").classList.toggle("on", LIVE && joined && !rotOff && innerWidth < 700); }
+function rotUi() { $("#rot").classList.remove("on"); }
 $("#rotX").onclick = () => { rotOff = true; rotUi(); };
 setInterval(rotUi, 1500);
 
