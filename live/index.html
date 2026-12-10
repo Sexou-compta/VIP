@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0907">
+<title>الحصة المباشرة · VIP Club</title>
+<link rel="icon" href="../img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0907;--card:#15130f;--line:#2b261c;--gold:#e8c25a;--txt:#f1ece0;--mut:#9a927f;--red:#e5534b;--mag:#e6007e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:15px/1.5 Cairo,Tahoma,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+#wrap{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#0f0d0a;border-bottom:1px solid var(--line)}
+.back{width:38px;height:38px;border-radius:10px;background:#1d1a14;color:var(--gold);font-size:20px;display:grid;place-items:center;text-decoration:none;flex:none}
+header .t{flex:1;line-height:1.25}
+header .t b{font-size:16px;display:block}
+header .t small{color:var(--mut);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#26221a;color:var(--mut)}
+.pill.on{background:#3a1212;color:#ff8a80}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.on i{animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+#snd{height:38px;padding:0 12px;border-radius:10px;background:#1d1a14;color:var(--gold);font-weight:700;display:flex;align-items:center;gap:6px;flex:none}
+#snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#stage{position:relative;overflow:hidden;background:#fff}
+#cv{position:absolute;inset:0;touch-action:none;display:block}
+#follow{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:none;height:42px;padding:0 16px;border-radius:21px;background:#111;color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:2;white-space:nowrap}
+#ov{position:absolute;inset:0;display:none;place-items:center;padding:20px;background:rgba(10,9,7,.88);z-index:3;text-align:center}
+#ov.on{display:grid}
+#ov .c{max-width:340px}
+#ov h2{margin:12px 0 6px;font-size:21px}
+#ov p{margin:0 0 18px;color:var(--mut)}
+.big{width:100%;padding:14px;border-radius:14px;font-size:18px;font-weight:800;color:#1a1305;background:linear-gradient(180deg,#f6d77c,#d4a838);text-decoration:none;display:block}
+.ring{width:70px;height:70px;margin:auto;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ico{width:70px;height:70px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#1d1a14;color:var(--gold);font-size:32px}
+#chat{background:#0f0d0a;border-top:1px solid var(--line);display:flex;flex-direction:column;max-height:42dvh}
+#chat .bar{display:flex;align-items:center;gap:8px;padding:8px 12px 0;color:var(--mut);font-size:13px;cursor:pointer;user-select:none}
+#chat .bar b{color:var(--txt);font-size:14px}
+#chat .bar span{margin-inline-start:auto}
+#feed{overflow:auto;padding:6px 12px;display:flex;flex-direction:column;gap:6px;min-height:0}
+#chat.min #feed{display:none}
+.m{max-width:88%;padding:7px 11px;border-radius:14px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;line-height:1.6;align-self:flex-end}
+.m small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.m.t{background:#2a2110;border-color:#5a4a22}.m.t small{color:var(--gold)}
+.m.me{align-self:flex-start;background:linear-gradient(180deg,#f6d77c,#d4a838);color:#1a1305;border:0}.m.me small{color:#5a4510}
+.hint{align-self:center;color:var(--mut);font-size:12px;text-align:center}
+form{display:flex;gap:8px;padding:8px 12px 10px}
+textarea{flex:1;resize:none;height:44px;border-radius:14px;border:1.5px solid var(--line);background:#100e0b;padding:10px 12px;font-size:16px;outline:none}
+textarea:focus{border-color:var(--gold)}
+form button{border-radius:14px;padding:0 18px;font-weight:800;color:#1a1305;background:linear-gradient(180deg,#f6d77c,#d4a838)}
+form button:disabled,textarea:disabled{opacity:.5}
+@media(min-width:900px){#wrap{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/3}#chat{grid-row:2;grid-column:2;max-height:none;border-top:0;border-right:1px solid var(--line)}#feed{flex:1}#chat .bar{cursor:default}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <a class="back" href="../" aria-label="رجوع">→</a>
+    <div class="t"><b>الحصة المباشرة</b><small><span class="pill" id="pill"><i></i><span id="pillT">جاري الاتصال</span></span></small></div>
+    <button id="snd" style="display:none"></button>
+  </header>
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <button id="follow">رجوع لعرض الأستاذ</button>
+    <div id="ov" class="on"><div class="c" id="ovc"><div class="ring"></div><h2>جاري الاتصال…</h2></div></div>
+  </main>
+  <section id="chat">
+    <div class="bar" id="cbar"><b>الأسئلة</b><small id="cmode">سؤالك يوصل للأستاذ برك</small><span id="ctog">▾</span></div>
+    <div id="feed"></div>
+    <form id="ask"><textarea id="q" dir="auto" maxlength="300" placeholder="اكتب سؤالك…"></textarea><button id="send">ابعث</button></form>
+  </section>
+</div>
+<audio id="au" autoplay playsinline></audio>
+
+<script src="render.js"></script>
+<script src="net.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const st = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } } };
+const CODE = st.get("vip_code"), DEV = st.get("vip_device");
+let USER = null; try { USER = JSON.parse(st.get("vip_user") || "null"); } catch (_) {}
+const cv = $("#cv"), ctx = cv.getContext("2d"), stage = $("#stage");
+let W = 0, H = 0, dpr = 1, dirty = true;
+let board = { cur: 0, pages: [] }, draft = null, laser = [], tv = null, follow = true;
+let view = { x: 0, y: 0, z: 1 };
+let LIVE = false, CHAT = false, FEED = [], MINE = [], AUDIO = null, joined = false, net = null;
+const A = { pc: null, key: "" };
+SX_onImg = () => (dirty = true);
+
+/* ---------- screens ---------- */
+function ov(html) { $("#ovc").innerHTML = html; $("#ov").classList.add("on"); }
+function ovOff() { $("#ov").classList.remove("on"); }
+function pill(on, t) { $("#pill").classList.toggle("on", on); $("#pillT").textContent = t; }
+function screen() {
+  if (!LIVE) {
+    pill(false, "ما بداتش");
+    ov('<div class="ico">⏳</div><h2>الحصة ما بداتش مزال</h2><p>خلّي هذي الصفحة مفتوحة، تبدا وحدها كي يبدا الأستاذ.</p>');
+    stopAudio(); return;
+  }
+  pill(true, "مباشرة");
+  if (!joined) {
+    ov('<div class="ico">🎧</div><h2>الحصة بدات!</h2><p>اضغط باش تدخل وتسمع الأستاذ.</p><button class="big" id="join">ادخل للحصة</button>');
+    $("#join").onclick = () => { joined = true; unlockAudio(); ovOff(); syncAudio(); }; return;
+  }
+  ovOff();
+}
+
+/* ---------- connection ---------- */
+if (!CODE || !DEV) {
+  ov('<div class="ico">🔒</div><h2>ادخل لـ VIP أولا</h2><p>لازم تدخل للتطبيق بالكود تاعك من هذا التليفون.</p><a class="big" href="../">نروح لـ VIP</a>');
+  pill(false, "ماشي داخل");
+} else {
+  net = SXNet(LIVE_WS + "?code=" + encodeURIComponent(CODE) + "&device=" + encodeURIComponent(DEV), {
+    onOpen() {},
+    onClose(code) {
+      if (code === 4001) { ov('<div class="ico">🚫</div><h2>ما تقدرش تدخل</h2><p>الكود تاعك ما يخدمش ولا مقطوع. كلّم الأستاذ.</p><a class="big" href="../">رجوع</a>'); pill(false, "مرفوض"); return; }
+      if (code === 4003) { ov('<div class="ico">📱</div><h2>الحصة مفتوحة في صفحة أخرى</h2><p>سكّر الصفحة الأخرى وعاود.</p><button class="big" onclick="location.reload()">عاود</button>'); return; }
+      pill(false, "يعاود يتصل…");
+    },
+    onMsg,
+  });
+}
+function onMsg(m) {
+  switch (m.t) {
+    case "hello": LIVE = m.live; CHAT = m.chatOpen; FEED = m.feed || []; AUDIO = m.audio; chatUi(); screen(); syncAudio(); break;
+    case "live":
+      LIVE = m.on;
+      if (!m.on) { ov('<div class="ico">👋</div><h2>الحصة كملت</h2><p>يعطيك الصحة! نتلاقاو في الحصة الجاية.</p><a class="big" href="../">رجوع لـ VIP</a>'); pill(false, "كملت"); stopAudio(); AUDIO = null; return; }
+      FEED = []; MINE = []; chatUi(); screen(); break;
+    case "full": board = { cur: m.cur || 0, pages: m.pages || [] }; draft = null; dirty = true; break;
+    case "patch": if (applyPatch(board, m)) dirty = true; break;
+    case "cur": board.cur = m.i; follow = true; $("#follow").style.display = "none"; dirty = true; break;
+    case "asset": SX_ASSETS[m.id] = m.d; dirty = true; break;
+    case "draft": draft = m.o; dirty = true; break;
+    case "laser": { const now = performance.now(), n = m.pts.length; m.pts.forEach((p, i) => laser.push({ x: p[0], y: p[1], t: now - (n - 1 - i) * 12 })); break; }
+    case "view": tv = m; if (follow) fit(); break;
+    case "audio": AUDIO = m.a; syncAudio(); break;
+    case "chat": CHAT = m.open; chatUi(); break;
+    case "feed": FEED.push(m.m); if (FEED.length > 200) FEED.shift(); chatUi(true); break;
+    case "feeddel": FEED = FEED.filter((f) => f.id !== m.id); chatUi(); break;
+    case "ack": MINE.push({ k: "me", text: m.text, ts: Date.now() }); chatUi(true); break;
+    case "slow": hint("استنى شوية قبل ما تبعث سؤال آخر"); break;
+  }
+}
+
+/* ---------- board view ---------- */
+function resize() {
+  const r = stage.getBoundingClientRect(); W = r.width; H = r.height;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (follow) fit(); dirty = true;
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+function fit() {
+  if (!tv || !W) return;
+  const z = Math.max(0.1, Math.min(W / tv.w, H / tv.h));
+  view = { z, x: tv.x + tv.w / 2 - W / z / 2, y: tv.y + tv.h / 2 - H / z / 2 };
+  dirty = true;
+}
+function draw() {
+  const pg = board.pages[board.cur], v = view;
+  ctx.setTransform(dpr * v.z, 0, 0, dpr * v.z, -v.x * v.z * dpr, -v.y * v.z * dpr);
+  drawBg(ctx, pg ? pg.bg : "white", v.x, v.y, W / v.z, H / v.z, 1 / v.z);
+  stage.style.background = pg && pg.bg === "dark" ? "#16181b" : "#fff";
+  if (pg) for (const o of pg.objs) if (!o.hid) drawObj(ctx, o);
+  if (draft && draft.t !== "spot") drawObj(ctx, draft);
+  drawSpot(ctx, draft && draft.t === "spot" ? draft : pg && pg.spot, v.x, v.y, W / v.z, H / v.z, v.z);
+  const now = performance.now(); laser = laser.filter((l) => now - l.t < 750);
+  drawLaser(ctx, laser, v.z, now);
+}
+(function loop() { if (dirty || laser.length) { dirty = false; draw(); } requestAnimationFrame(loop); })();
+document.fonts && document.fonts.load("16px Cairo").then(() => document.fonts.load("700 16px Cairo")).then(() => (dirty = true)).catch(() => {});
+
+// the student can look closer, then come back to the teacher's view
+const ptrs = new Map(); let pan = null, pinch = null;
+const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+function unfollow() { if (follow) { follow = false; $("#follow").style.display = "block"; } }
+cv.addEventListener("pointerdown", (e) => {
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrs.set(e.pointerId, pos(e));
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), c: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v: { ...view } }; pan = null; }
+  else if (ptrs.size === 1) { const s = pos(e); pan = { sx: s.x, sy: s.y, vx: view.x, vy: view.y }; }
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, pos(e));
+  if (pinch && ptrs.size >= 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v0 = pinch.v;
+    const z = Math.max(0.1, Math.min(8, v0.z * d / pinch.d)), wx = pinch.c.x / v0.z + v0.x, wy = pinch.c.y / v0.z + v0.y;
+    view = { z, x: wx - c.x / z, y: wy - c.y / z }; unfollow(); dirty = true; return;
+  }
+  if (pan) { const s = pos(e); if (Math.hypot(s.x - pan.sx, s.y - pan.sy) > 6) { view.x = pan.vx - (s.x - pan.sx) / view.z; view.y = pan.vy - (s.y - pan.sy) / view.z; unfollow(); dirty = true; } }
+});
+const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) pan = null; };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault(); const s = pos(e), k = Math.exp(-e.deltaY * 0.01), z = Math.max(0.1, Math.min(8, view.z * k));
+  const wx = s.x / view.z + view.x, wy = s.y / view.z + view.y; view = { z, x: wx - s.x / z, y: wy - s.y / z }; unfollow(); dirty = true;
+}, { passive: false });
+$("#follow").onclick = () => { follow = true; $("#follow").style.display = "none"; fit(); };
+
+/* ---------- voice ---------- */
+const AUTH = () => ({ "X-Code": CODE, "X-Device": DEV });
+const SVG_ON = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>';
+const SVG_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>';
+function sndUi(state) {
+  const b = $("#snd");
+  if (!state) { b.style.display = "none"; return; }
+  b.style.display = "flex";
+  b.innerHTML = state === "on" ? SVG_ON + "<span>تسمع</span>" : state === "wait" ? SVG_ON + "<span>…</span>" : SVG_OFF + "<span>شغّل الصوت</span>";
+  b.dataset.s = state;
+}
+function unlockAudio() { const au = $("#au"); au.muted = false; au.play().catch(() => {}); }
+function stopAudio() { if (A.pc) { try { A.pc.close(); } catch (_) {} } A.pc = null; A.key = ""; $("#au").srcObject = null; sndUi(null); }
+async function syncAudio() {
+  if (!LIVE || !joined) return;
+  if (!AUDIO) { stopAudio(); return; }
+  const key = AUDIO.sid + "/" + AUDIO.track;
+  if (A.key === key && A.pc) return;
+  stopAudio(); A.key = key; sndUi("wait");
+  try {
+    const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" });
+    A.pc = pc;
+    pc.ontrack = (e) => { const au = $("#au"); au.srcObject = new MediaStream([e.track]); au.play().then(() => sndUi("on")).catch(() => sndUi("off")); };
+    const { sessionId } = await rtcApi("new", null, AUTH());
+    const r = await rtcApi("tracks?sid=" + sessionId, { tracks: [{ location: "remote", sessionId: AUDIO.sid, trackName: AUDIO.track }] }, AUTH());
+    if (A.pc !== pc) return;
+    if (r.requiresImmediateRenegotiation) {
+      await pc.setRemoteDescription(new RTCSessionDescription(r.sessionDescription));
+      const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+      await rtcApi("renegotiate?sid=" + sessionId, { sessionDescription: { type: "answer", sdp: ans.sdp } }, AUTH());
+    }
+    pc.addEventListener("connectionstatechange", () => { if (pc.connectionState === "failed" && A.pc === pc) { A.key = ""; sndUi("off"); } });
+  } catch (e) { A.key = ""; sndUi("off"); }
+}
+$("#snd").onclick = () => { if ($("#snd").dataset.s === "off") { unlockAudio(); A.key = ""; syncAudio(); } };
+
+/* ---------- questions ---------- */
+function hint(t) { const d = document.createElement("div"); d.className = "hint"; d.textContent = t; $("#feed").appendChild(d); $("#feed").scrollTop = 1e9; }
+function chatUi(scroll) {
+  $("#cmode").textContent = CHAT ? "الشات مفتوح للكل" : "سؤالك يوصل للأستاذ برك";
+  $("#q").placeholder = CHAT ? "اكتب للجميع…" : "اكتب سؤالك للأستاذ…";
+  const all = FEED.concat(MINE).sort((a, b) => a.ts - b.ts);
+  $("#feed").innerHTML = all.length ? all.map((f) => {
+    const who = f.k === "t" ? "الأستاذ" : f.k === "q" ? "سؤال من تلميذ" : f.k === "me" ? "سؤالي · وصل للأستاذ ✓" : escHtml(f.name);
+    return `<div class="m ${f.k === "t" ? "t" : f.k === "me" ? "me" : ""}"><small>${who}</small>${escHtml(f.text)}</div>`;
+  }).join("") : '<div class="hint">سقسي الأستاذ هنا. الأسئلة الصحاح يعرضهم للكل بلا اسمك.</div>';
+  const can = LIVE;
+  $("#q").disabled = !can; $("#send").disabled = !can;
+  if (scroll !== false) $("#feed").scrollTop = 1e9;
+}
+$("#ask").onsubmit = (e) => {
+  e.preventDefault();
+  const t = $("#q").value.trim();
+  if (!t || !net || !net.ready) return;
+  net.send({ t: "q", text: t }); $("#q").value = "";
+};
+$("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#ask").requestSubmit(); } });
+$("#cbar").onclick = () => { if (innerWidth >= 900) return; $("#chat").classList.toggle("min"); $("#ctog").textContent = $("#chat").classList.contains("min") ? "▴" : "▾"; };
+chatUi();
+}
+</script>
+</body>
+</html>

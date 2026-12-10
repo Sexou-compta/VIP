@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>سبورة SeXou · الأستاذ</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="سبورة تفاعلية لأستاذ التسيير والمحاسبة: قلم، ممحاة، أشكال، نص بالعربية والفرنسية، مؤشر ليزر، عدة صفحات، إدراج صور وملفات PDF، وجداول جاهزة (قيد اليومية، الميزانية، الاهتلاك، حساب النتائج، حساب T). واجهة سوداء ووردية، تخدم على الحاسوب والهاتف، مع تصدير صورة وPDF. Interactive teaching whiteboard, like a digital blackboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a teacher's tool, calm and fast, nothing in the way of the lesson
+   IDEA: a classroom board on a black SeXou frame, the chalk tray is the tool rail
+   PICTURE: the board itself fills the screen
+   COLOUR and TYPE: black chrome #0d0d10, magenta #e6007e accent, white board; Cairo
+   LAYOUT: top bar, tool rail at the right (bottom on phones), floating property pill */
+:root{color-scheme:dark;--ch:#0d0d10;--pn:#18181d;--ln:#2b2b34;--ink:#f3f3f6;--mu:#9b9ba8;--mag:#e6007e;--mag2:#ff4fa7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ch);color:var(--ink);font:15px/1.5 Cairo,Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mag2);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:fixed;top:0;left:0;right:0;height:54px;display:flex;align-items:center;gap:4px;padding:0 10px;background:var(--ch);border-bottom:1px solid var(--ln);z-index:5}
+.brand{font-weight:700;font-size:17px;white-space:nowrap;margin-inline-end:6px}
+.brand b{color:var(--mag)}
+.sp{flex:1}
+.tb{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:var(--ink);flex:none}
+.tb:hover{background:var(--pn)}
+.tb:disabled{opacity:.35}
+.pg{display:flex;align-items:center;gap:2px;background:var(--pn);border-radius:12px;padding:0 2px}
+.pg span{min-width:52px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr}
+#zoom{width:auto;padding:0 8px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr}
+@media(max-width:700px){.brand small,#zoom,.hide-s{display:none}.brand{font-size:15px}.tb{width:38px}}
+</style>
+<header id="top">
+  <div class="brand"><b>SeXou</b> <small>· السبورة</small></div>
+  <div class="pg">
+    <button class="tb" id="pPrev" title="الصفحة السابقة"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <span id="pLbl">1 / 1</span>
+    <button class="tb" id="pNext" title="الصفحة التالية"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="tb" id="pAdd" title="صفحة جديدة"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="sp"></div>
+  <button class="tb" id="bgBtn" title="خلفية السبورة"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg></button>
+  <button class="tb" id="undo" title="رجوع (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/></svg></button>
+  <button class="tb" id="redo" title="إعادة (Ctrl+Y)"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 000 10h3"/></svg></button>
+  <button class="tb" id="zoom" title="رجوع لـ 100%">100%</button>
+  <button class="tb" id="menuBtn" title="القائمة"><svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+</header>
+
+<style>
+#stage{position:fixed;top:54px;bottom:0;left:0;right:64px;overflow:hidden;background:#fff}
+#cv{position:absolute;inset:0;touch-action:none;display:block}
+#ta{position:absolute;display:none;margin:0;padding:2px 4px;border:1.5px dashed var(--mag);border-radius:4px;background:rgba(255,255,255,.04);outline:0;resize:none;overflow:hidden;font-family:Cairo,Tahoma,sans-serif;line-height:1.35;white-space:pre;z-index:3}
+#rail{position:fixed;top:54px;bottom:0;right:0;width:64px;background:var(--ch);border-left:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;overflow-y:auto;z-index:4}
+#rail .tb{width:46px;height:44px}
+#rail .tb.on{background:var(--mag);color:#fff}
+#rail hr{width:32px;border:0;border-top:1px solid var(--ln);margin:4px 0}
+#selbar{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);display:none;gap:6px;padding:6px;background:rgba(18,18,22,.96);border:1px solid var(--mag);border-radius:16px;z-index:2;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+#selbar .pb{height:42px;padding:0 16px;font-size:15px}
+#props{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px 8px;background:rgba(18,18,22,.94);border:1px solid var(--ln);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:2;max-width:calc(100% - 16px);overflow-x:auto}
+.sw{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
+.sw i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+.sw.on i{outline:2px solid var(--mag2);outline-offset:2px}
+.cpick{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;position:relative;border:2px dashed var(--mu)}
+.cpick input{position:absolute;inset:-8px;width:50px;height:50px;opacity:0;cursor:pointer}
+.sz{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.sz.on{background:var(--pn);outline:1.5px solid var(--mag)}
+.sz i{background:var(--ink);border-radius:50%}
+.vs{width:1px;height:26px;background:var(--ln);margin:0 4px;flex:none}
+.pb{height:36px;padding:0 12px;border-radius:10px;background:var(--pn);font-weight:600;white-space:nowrap;flex:none}
+.pb.dg{color:#ff6b81}
+.pb.pr{background:var(--mag);color:#fff}
+#props>span{white-space:nowrap}
+@media(max-width:700px){
+  #stage{right:0;bottom:60px}
+  #rail{top:auto;bottom:0;left:0;width:auto;height:60px;flex-direction:row;padding:0 8px;border-left:0;border-top:1px solid var(--ln);overflow-x:auto;overflow-y:hidden}
+  #rail .tb{width:44px;flex:none}
+  #rail hr{width:1px;height:28px;border:0;border-left:1px solid var(--ln)}
+  #props{bottom:8px}
+  #selbar{bottom:66px}
+}
+</style>
+<main id="stage">
+  <canvas id="cv"></canvas>
+  <textarea id="ta" dir="auto" spellcheck="false"></textarea>
+  <button class="pb pr" id="showAll" style="display:none;position:absolute;top:10px;left:10px;z-index:2;height:42px;box-shadow:0 6px 20px rgba(0,0,0,.25)"></button><div id="selbar"></div><div id="props"></div>
+</main>
+<nav id="rail"></nav>
+
+<style>
+#veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20;align-items:center;justify-content:center;padding:14px}
+#veil.on{display:flex}
+#box{background:var(--pn);border:1px solid var(--ln);border-radius:18px;width:min(560px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#box h3{margin:0;padding:16px 18px 8px;font-size:18px}
+#boxB{padding:6px 18px 14px;overflow:auto}
+#boxF{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--ln);flex-wrap:wrap}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;border-radius:12px;text-align:start;font-size:16px}
+.mi:hover{background:#22222a}
+.grp{color:var(--mag2);font-weight:700;font-size:13px;padding:12px 10px 2px}
+.mi small{color:var(--mu);margin-inline-start:auto;font-size:13px}
+.mi.dg{color:#ff6b81}
+.btn{height:44px;padding:0 18px;border-radius:12px;background:#26262e;font-weight:700}
+.btn.pr{background:var(--mag);color:#fff}
+.tgw{overflow:auto;border:1px solid var(--ln);border-radius:10px;margin-top:10px;max-height:52dvh}
+.tg{display:grid;gap:0}
+.tg input{height:40px;border:0;border-left:1px solid var(--ln);border-bottom:1px solid var(--ln);background:#121216;padding:0 8px;font-size:16px;width:100%}
+.tg input.h{background:#2a1020;font-weight:700}
+.fld{width:100%;height:44px;border-radius:10px;border:1px solid var(--ln);background:#121216;padding:0 10px;font-size:16px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.row .btn{height:38px;padding:0 12px;font-weight:600}
+.kb{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.kb kbd{background:#26262e;border-radius:6px;padding:1px 8px;direction:ltr;font-family:inherit;text-align:center}
+#prev img{max-width:100%;border-radius:8px;display:block;background:#fff}
+#toast{position:fixed;left:50%;top:66px;transform:translateX(-50%);background:#111;border:1px solid var(--mag);color:#fff;padding:9px 16px;border-radius:12px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+<div id="veil"><div id="box" role="dialog" aria-modal="true"><h3 id="boxH"></h3><div id="boxB"></div><div id="boxF"></div></div></div>
+<div id="toast"></div>
+<input type="file" id="fImg" accept="image/*" hidden>
+<input type="file" id="fPdf" accept="application/pdf" hidden>
+<input type="file" id="fJson" accept=".json,application/json" hidden>
+
+<script src="render.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage'),ta=$('#ta');
+const KEY='sexou-live-teacher-v1';
+const COLORS=['#111111','#ffffff','#e6007e','#1e63d6','#d62828','#16a34a','#f59e0b'];
+const PEN=[2,4,8],SHP=[2,3,6],TXT=[20,28,42],TBF=[16,20,26];
+const BGS={grid:'مربعات',lines:'أسطر',white:'أبيض',dark:'سبورة سوداء'};
+const BGORD=['grid','lines','white','dark'];
+const ICON={
+ select:'M6 3l13 8.5-6 1.6L9.8 19z',
+ hand:'M8 13V5.5a1.5 1.5 0 013 0V11m0-1V4a1.5 1.5 0 013 0v7m0-5.5a1.5 1.5 0 013 0V12m0-3.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1.5a6 6 0 01-5-2.7L4.3 14.6a1.5 1.5 0 012.4-1.8L8 14.5',
+ pen:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
+ hl:'M9.5 14.5L6 20h6l1.5-2M9.5 14.5l6-10.5 5 3-6 10.5z',
+ eraser:'M9 20h11M4.5 15.5l9-9 6 6-7.5 7.5H8.5z',
+ line:'M5 19L19 5',
+ arrow:'M5 19L19 5M10 5h9v9',
+ rect:'M4 6h16v12H4z',
+ ellipse:'M12 5c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z',
+ text:'M5 7V5h14v2M12 5v14M9 19h6',
+ laser:'M12 9a3 3 0 110 6 3 3 0 010-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+ spot:'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z',
+ table:'M3 5h18v14H3zM3 10h18M3 14.5h18M9 5v14M15 5v14',
+ image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 8.5h.01'
+};
+const TOOLS=[['select','تحديد ونقل','V'],['hand','تحريك السبورة','H'],['pen','قلم','P'],['hl','قلم تظليل','M'],['eraser','ممحاة','E'],['line','خط','L'],['arrow','سهم','A'],['rect','مستطيل','R'],['ellipse','دائرة','O'],['text','نص','T'],['laser','مؤشر ليزر','K'],['spot','ضوء على عنصر','G']];
+const svg=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+
+let doc,tool='pen',color='#111111',sizeI=1,sel=null,draft=null,act=null,editing=null;
+let undoS=[],redoS=[],dirty=true,W=0,H=0,dpr=1,laser=[],spaceDown=false,lastTap={t:0,o:null};
+let firstFit=false,uid=1;const nid=()=>Date.now().toString(36)+(uid++);
+const newPage=bg=>({bg:bg||'grid',objs:[],view:{x:0,y:0,z:1}});
+const P=()=>doc.pages[doc.cur],V=()=>P().view;
+const isDark=()=>P().bg==='dark';
+
+/* ---------- geometry ---------- */
+const toW=(sx,sy)=>{const v=V();return{x:sx/v.z+v.x,y:sy/v.z+v.y}};
+const toS=(x,y)=>{const v=V();return{x:(x-v.x)*v.z,y:(y-v.y)*v.z}};
+function hit(o,x,y,tol,edge){
+ if(o.t==='pen'){const r=o.w/2+tol,p=o.pts;if(p.length===1)return Math.hypot(x-p[0][0],y-p[0][1])<r;for(let i=1;i<p.length;i++)if(dSeg(x,y,p[i-1][0],p[i-1][1],p[i][0],p[i][1])<r)return true;return false}
+ if(o.t==='line'||o.t==='arrow')return dSeg(x,y,o.x1,o.y1,o.x2,o.y2)<o.w/2+tol;
+ const b=bbox(o);
+ if(edge&&o.t==='rect'){const{x:a,y:c,w,h}=b;return dSeg(x,y,a,c,a+w,c)<tol||dSeg(x,y,a+w,c,a+w,c+h)<tol||dSeg(x,y,a,c+h,a+w,c+h)<tol||dSeg(x,y,a,c,a,c+h)<tol}
+ if(edge&&o.t==='ellipse'){const rx=b.w/2,ry=b.h/2,nx=(x-b.x-rx)/rx,ny=(y-b.y-ry)/ry;return Math.abs(Math.hypot(nx,ny)-1)*Math.min(rx,ry)<tol}
+ return x>=b.x-tol&&x<=b.x+b.w+tol&&y>=b.y-tol&&y<=b.y+b.h+tol
+}
+const INK=new Set(['pen','line','arrow','rect','ellipse']);
+function topHit(x,y,tol,inkOnly){const a=P().objs;for(let i=a.length-1;i>=0;i--){const o=a[i];if(o.hid)continue;if(inkOnly&&!INK.has(o.t))continue;if(hit(o,x,y,tol,inkOnly))return o}return null}
+function clone(o){const c={...o};if(o.pts)c.pts=o.pts.map(p=>p.slice());if(o.cells)c.cells=o.cells.map(r=>r.slice());if(o.cw)c.cw=o.cw.slice();return c}
+function xform(o,ox,oy,sx,sy,dx,dy){
+ const c=clone(o),m=(x,y)=>[ox+(x-ox)*sx+dx,oy+(y-oy)*sy+dy];
+ if(c.pts)c.pts=c.pts.map(([x,y])=>m(x,y));
+ else if(c.x1!==undefined){[c.x1,c.y1]=m(o.x1,o.y1);[c.x2,c.y2]=m(o.x2,o.y2)}
+ else{[c.x,c.y]=m(o.x,o.y);if(c.t==='img'){c.w=o.w*sx;c.h=o.h*sy}if(c.t==='text')c.fs=Math.max(8,o.fs*sy);if(c.t==='table'){c.cw=o.cw.map(w=>w*sx);c.rh=o.rh*sy;c.fs=Math.max(8,o.fs*sy)}}
+ return c
+}
+
+/* ---------- drawing ---------- */
+function draw(){
+ const v=V(),p=P();
+ ctx.setTransform(dpr*v.z,0,0,dpr*v.z,-v.x*v.z*dpr,-v.y*v.z*dpr);
+ drawBg(ctx,p.bg,v.x,v.y,W/v.z,H/v.z,1/v.z);
+ for(const o of p.objs)if(!o.hid&&(!editing||editing.o!==o))drawObj(ctx,o);
+ if(draft)drawObj(ctx,draft);
+ const sp=draft&&draft.t==='spot'?draft:p.spot;drawSpot(ctx,sp,v.x,v.y,W/v.z,H/v.z,v.z);
+ const now=performance.now();laser=laser.filter(l=>now-l.t<750);drawLaser(ctx,laser,v.z,now);
+ if(window.SXL)SXL.frame({draft,laser,view:v,W,H,cur:doc.cur});
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ if(sel&&tool==='select'&&p.objs.includes(sel)){const b=bbox(sel),a=toS(b.x,b.y);ctx.strokeStyle='#e6007e';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.strokeRect(a.x-5,a.y-5,b.w*v.z+10,b.h*v.z+10);ctx.setLineDash([]);
+  ctx.fillStyle='#fff';ctx.fillRect(a.x+b.w*v.z-2,a.y+b.h*v.z-2,14,14);ctx.strokeRect(a.x+b.w*v.z-2,a.y+b.h*v.z-2,14,14)}
+}
+function resize(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(window.devicePixelRatio||1,2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';if(firstFit&&W>0&&doc){firstFit=false;if(W<700)fitView()}dirty=true}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+
+/* ---------- history and saving ---------- */
+const snap=()=>({cur:doc.cur,pages:doc.pages.map(p=>({bg:p.bg,spot:p.spot||null,view:{...p.view},objs:p.objs.map(clone)}))});
+function pushHist(){undoS.push(snap());if(undoS.length>80)undoS.shift();redoS=[];ui()}
+function restore(s){doc.cur=Math.min(s.cur,s.pages.length-1);doc.pages=s.pages;sel=null;dirty=true;save();ui()}
+function undo(){if(editing)commitText();if(!undoS.length)return;redoS.push(snap());restore(undoS.pop())}
+function redo(){if(!redoS.length)return;undoS.push(snap());restore(redoS.pop())}
+let sT=null,warned=false;
+function save(){if(window.SXL)SXL.changed();clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(doc))}catch(e){if(!warned){warned=true;toast('الدرس كبير على الحفظ التلقائي — استعمل «حفظ الدرس» من القائمة')}}},500)}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.pages&&s.pages.length)return s}catch(e){}return null}
+
+/* ---------- pointer input ---------- */
+const ptrs=new Map();let pinch=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{
+ if(e.button===2)return;
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ const s=pos(e);ptrs.set(e.pointerId,s);
+ if(editing){commitText();if(tool==='text'){return}}
+ if(ptrs.size===2){cancelAct();const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),c:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...V()}};return}
+ if(ptrs.size>2)return;
+ start((e.button===1||spaceDown)?'hand':tool,toW(s.x,s.y),s,e);
+});
+cv.addEventListener('pointermove',e=>{
+ if(!ptrs.has(e.pointerId))return;const s=pos(e);ptrs.set(e.pointerId,s);
+ if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),c={x:(a.x+b.x)/2,y:(a.y+b.y)/2},v0=pinch.v,z=clamp(v0.z*d/pinch.d),wx=pinch.c.x/v0.z+v0.x,wy=pinch.c.y/v0.z+v0.y,v=V();v.z=z;v.x=wx-c.x/z;v.y=wy-c.y/z;dirty=true;ui();return}
+ if(!act)return;const coal=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+ for(const ce of(coal.length?coal:[e]))moveAct(toW(pos(ce).x,pos(ce).y),pos(ce),ce);
+});
+const endP=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}if(act)endAct()};
+cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
+cv.addEventListener('wheel',e=>{e.preventDefault();const s=pos(e),v=V();if(e.ctrlKey||e.metaKey)zoomAt(s.x,s.y,v.z*Math.exp(-e.deltaY*.01));else{v.x+=e.deltaX/v.z;v.y+=e.deltaY/v.z;dirty=true;save()}},{passive:false});
+const clamp=z=>Math.max(.15,Math.min(6,z));
+function zoomAt(sx,sy,nz){const v=V(),w=toW(sx,sy);v.z=clamp(nz);v.x=w.x-sx/v.z;v.y=w.y-sy/v.z;dirty=true;ui();save()}
+const sw=()=>(tool==='hl'?PEN[sizeI]*5:['pen'].includes(tool)?PEN[sizeI]:SHP[sizeI]);
+
+function start(t,w,s,e){
+ const v=V(),now=performance.now();
+ if(t==='hand'){act={t:'pan',sx:s.x,sy:s.y,vx:v.x,vy:v.y};return}
+ if(t==='pen'||t==='hl'){draft={t:'pen',id:nid(),c:color,w:sw(),hl:t==='hl',pts:[[w.x,w.y]]};act={t:'draw'};dirty=true;return}
+ if(['line','arrow','rect','ellipse'].includes(t)){draft={t,id:nid(),c:color,w:SHP[sizeI],x1:w.x,y1:w.y,x2:w.x,y2:w.y};act={t:'shape'};return}
+ if(t==='eraser'){pushHist();act={t:'erase',ch:false};const h=topHit(w.x,w.y,6/v.z);if(h&&!INK.has(h.t)){P().objs.splice(P().objs.indexOf(h),1);act.ch=true;dirty=true;if(h===sel)sel=null}else eraseAt(w);return}
+ if(t==='spot'){draft={t:'spot',x0:w.x,y0:w.y,x:w.x,y:w.y,w:0,h:0};act={t:'spot'};dirty=true;return}
+ if(t==='laser'){laser.push({x:w.x,y:w.y,t:now});act={t:'laser'};return}
+ if(t==='text'){const h=topHit(w.x,w.y,4/v.z);if(h&&h.t==='text')editText(h,false);else editText({t:'text',id:nid(),x:w.x,y:w.y-TXT[sizeI]*.7,s:'',c:color,fs:TXT[sizeI]},true);return}
+ if(t==='select'){
+  if(sel&&P().objs.includes(sel)){const b=bbox(sel),a=toS(b.x+b.w,b.y+b.h);if(Math.abs(s.x-a.x-5)<16&&Math.abs(s.y-a.y-5)<16){act={t:'resize',orig:clone(sel),b,i:P().objs.indexOf(sel),f:true};return}}
+  const h=topHit(w.x,w.y,8/v.z);
+  if(h){if(h===lastTap.o&&now-lastTap.t<380&&(h.t==='text'||h.t==='table')){lastTap={t:0,o:null};openEdit(h);return}lastTap={t:now,o:h};sel=h;act={t:'move',orig:clone(h),st:w,i:P().objs.indexOf(h),f:true}}
+  else{sel=null;act={t:'pan',sx:s.x,sy:s.y,vx:v.x,vy:v.y}}
+  dirty=true;ui()}
+}
+function moveAct(w,s,e){
+ const v=V();
+ if(act.t==='pan'){v.x=act.vx-(s.x-act.sx)/v.z;v.y=act.vy-(s.y-act.sy)/v.z}
+ else if(act.t==='draw'){const l=draft.pts[draft.pts.length-1];if(Math.hypot(w.x-l[0],w.y-l[1])>.8/v.z)draft.pts.push([w.x,w.y])}
+ else if(act.t==='shape'){let x=w.x,y=w.y;if(e.shiftKey){const dx=x-draft.x1,dy=y-draft.y1;if(draft.t==='line'||draft.t==='arrow'){const a=Math.round(Math.atan2(dy,dx)/(Math.PI/12))*(Math.PI/12),r=Math.hypot(dx,dy);x=draft.x1+r*Math.cos(a);y=draft.y1+r*Math.sin(a)}else{const m=Math.max(Math.abs(dx),Math.abs(dy));x=draft.x1+Math.sign(dx||1)*m;y=draft.y1+Math.sign(dy||1)*m}}draft.x2=x;draft.y2=y}
+ else if(act.t==='erase')eraseAt(w);
+ else if(act.t==='spot'){draft.x=Math.min(draft.x0,w.x);draft.y=Math.min(draft.y0,w.y);draft.w=Math.abs(w.x-draft.x0);draft.h=Math.abs(w.y-draft.y0)}
+ else if(act.t==='laser')laser.push({x:w.x,y:w.y,t:performance.now()});
+ else if(act.t==='move'||act.t==='resize'){
+  if(act.f){pushHist();act.f=false}
+  let n;if(act.t==='move')n=xform(act.orig,0,0,1,1,w.x-act.st.x,w.y-act.st.y);
+  else{const b=act.b;let sx=Math.max(.08,(w.x-b.x)/b.w),sy=Math.max(.08,(w.y-b.y)/b.h);if(act.orig.t==='img'||act.orig.t==='text'){const k=act.orig.t==='text'?sy:Math.max(sx,sy);sx=sy=k}n=xform(act.orig,b.x,b.y,sx,sy,0,0)}
+  P().objs[act.i]=n;sel=n}
+ dirty=true;
+}
+function endAct(){
+ const v=V();
+ if(act.t==='draw'&&draft){pushHist();P().objs.push(draft)}
+ if(act.t==='shape'&&draft&&Math.hypot(draft.x2-draft.x1,draft.y2-draft.y1)>3/v.z){pushHist();P().objs.push(draft)}
+ if(act.t==='erase'&&!act.ch)undoS.pop();
+ if(act.t==='spot'){if(draft.w*v.z>14&&draft.h*v.z>14){const pd=8/v.z;P().spot={x:draft.x-pd,y:draft.y-pd,w:draft.w+2*pd,h:draft.h+2*pd}}else P().spot=null}
+ draft=null;act=null;dirty=true;save();ui();
+}
+function cancelAct(){if(act&&act.t==='erase'&&!act.ch)undoS.pop();draft=null;act=null;dirty=true}
+function eraseAt(w){const v=V();let h;while((h=topHit(w.x,w.y,10/v.z,true))){P().objs.splice(P().objs.indexOf(h),1);act.ch=true;dirty=true}}
+
+/* ---------- text ---------- */
+function editText(o,isNew){
+ editing={o,isNew};const v=V(),a=toS(o.x,o.y);
+ Object.assign(ta.style,{display:'block',left:(a.x-5)+'px',top:(a.y-3)+'px',fontSize:(o.fs*v.z)+'px',fontWeight:o.b?700:400,color:o.c,background:isDark()?'rgba(255,255,255,.06)':'rgba(230,0,126,.04)'});
+ ta.value=o.s;fitTa();ta.focus();dirty=true;
+}
+function fitTa(){if(!editing)return;const o=editing.o,v=V(),m=measure({...o,s:ta.value||' '});ta.style.width=Math.max(120,m.w*v.z+16)+'px';ta.style.height=(m.h*v.z+12)+'px'}
+ta.addEventListener('input',fitTa);
+ta.addEventListener('blur',()=>commitText());
+ta.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();ta.blur()}e.stopPropagation()});
+function commitText(){
+ if(!editing)return;const{o,isNew}=editing;editing=null;const val=ta.value.replace(/\s+$/,'');ta.style.display='none';
+ const objs=P().objs;
+ if(isNew){if(val){pushHist();o.s=val;objs.push(o);sel=o}}
+ else if(val!==o.s){pushHist();if(val)o.s=val;else objs.splice(objs.indexOf(o),1)}
+ dirty=true;save();ui();
+}
+
+/* ---------- tables ---------- */
+const TPL=[{"k": "journal", "g": "أعمال نهاية السنة", "n": "قيد اليومية", "d": "رقم الحساب مدين/دائن، البيان، المبالغ", "title": "", "cw": [80, 80, 320, 140, 140], "cells": [["ح/ مدين", "ح/ دائن", "البيان", "مبلغ مدين", "مبلغ دائن"], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""]]}, {"k": "taccount", "g": "أعمال نهاية السنة", "n": "حساب على شكل T", "d": "مدين | دائن", "title": "ح/ ...", "cw": [220, 220], "cells": [["مدين", "دائن"], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""]]}, {"k": "amort", "g": "أعمال نهاية السنة", "n": "مخطط الاهتلاك", "d": "القسط، المتراكم، خسارة القيمة، القيمة الصافية", "title": "مخطط الاهتلاك", "cw": [80, 180, 140, 170, 130, 190], "cells": [["السنة", "المبلغ القابل للاهتلاك", "قسط الاهتلاك", "الاهتلاكات المتراكمة", "خسارة القيمة", "القيمة المحاسبية الصافية"], ["", "", "", "", "", ""], ["", "", "", "", "", ""], ["", "", "", "", "", ""], ["", "", "", "", "", ""], ["", "", "", "", "", ""]]}, {"k": "rap1", "g": "أعمال نهاية السنة", "n": "التقارب البنكي: حساب البنك لدى المؤسسة", "d": "مدين | دائن", "title": "حساب البنك لدى المؤسسة", "cw": [340, 150, 150], "cells": [["البيان", "مدين", "دائن"], ["الرصيد قبل التسوية", "", ""], ["", "", ""], ["", "", ""], ["", "", ""], ["", "", ""], ["الرصيد بعد التسوية", "", ""], ["المجموع", "", ""]]}, {"k": "rap2", "g": "أعمال نهاية السنة", "n": "التقارب البنكي: حساب المؤسسة لدى البنك", "d": "مدين | دائن", "title": "حساب المؤسسة لدى البنك", "cw": [340, 150, 150], "cells": [["البيان", "مدين", "دائن"], ["الرصيد قبل التسوية", "", ""], ["", "", ""], ["", "", ""], ["", "", ""], ["الرصيد بعد التسوية", "", ""], ["المجموع", "", ""]]}, {"k": "tcr", "g": "الكشوف المالية", "n": "حساب النتائج حسب الطبيعة", "d": "من المبيعات حتى صافي نتيجة السنة", "title": "حساب النتائج حسب الطبيعة", "cw": [420, 170], "cells": [["البيان", "المبالغ"], ["المبيعات والمنتجات الملحقة", ""], ["الإنتاج المخزن أو المنتقص من المخزون", ""], ["الإنتاج المثبت", ""], ["إعانات الاستغلال", ""], ["1- إنتاج السنة المالية", ""], ["المشتريات المستهلكة", ""], ["الخدمات الخارجية والاستهلاكات الأخرى", ""], ["2- استهلاك السنة المالية", ""], ["3- القيمة المضافة للاستغلال (1-2)", ""], ["أعباء المستخدمين", ""], ["الضرائب والرسوم والمدفوعات المماثلة", ""], ["4- إجمالي فائض الاستغلال", ""], ["المنتوجات العملياتية الأخرى", ""], ["الأعباء العملياتية الأخرى", ""], ["المخصصات للاهتلاكات والمؤونات وخسائر القيمة", ""], ["الاسترجاعات عن خسائر القيمة والمؤونات", ""], ["5- النتيجة العملياتية", ""], ["المنتوجات المالية", ""], ["الأعباء المالية", ""], ["6- النتيجة المالية", ""], ["7- النتيجة العادية قبل الضرائب (5+6)", ""], ["الضرائب الواجب دفعها عن النتائج العادية", ""], ["الضرائب المؤجلة (تغيرات) عن النتائج العادية", ""], ["مجموع منتوجات الأنشطة العادية", ""], ["مجموع أعباء الأنشطة العادية", ""], ["8- النتيجة الصافية للأنشطة العادية", ""], ["عناصر غير عادية – منتوجات", ""], ["عناصر غير عادية – أعباء", ""], ["9- النتيجة غير العادية", ""], ["10- صافي نتيجة السنة المالية", ""]]}, {"k": "func", "g": "الكشوف المالية", "n": "حساب النتائج حسب الوظيفة", "d": "من رقم الأعمال حتى صافي النتيجة", "title": "حساب النتائج حسب الوظيفة", "cw": [420, 170], "cells": [["البيان", "المبالغ"], ["رقم الأعمال", ""], ["كلفة المبيعات", ""], ["هامش الربح الإجمالي", ""], ["المنتوجات العملياتية الأخرى", ""], ["التكاليف التجارية", ""], ["الأعباء الإدارية", ""], ["الأعباء العملياتية الأخرى", ""], ["الاسترجاعات عن خسائر القيمة والمؤونات", ""], ["النتيجة العملياتية", ""], ["المنتوجات المالية", ""], ["الأعباء المالية", ""], ["النتيجة المالية", ""], ["النتيجة العادية قبل الضرائب", ""], ["الضرائب الواجب دفعها عن النتائج العادية", ""], ["الضرائب المؤجلة (تغيرات) عن النتائج العادية", ""], ["النتيجة الصافية للأنشطة العادية", ""], ["عناصر غير عادية – منتوجات", ""], ["عناصر غير عادية – أعباء", ""], ["النتيجة غير العادية", ""], ["صافي نتيجة السنة المالية", ""]]}, {"k": "caf1", "g": "الكشوف المالية", "n": "قدرة التمويل الذاتي (1)", "d": "انطلاقا من إجمالي فائض الاستغلال", "title": "قدرة التمويل الذاتي انطلاقا من إجمالي فائض الاستغلال", "cw": [470, 150, 150], "cells": [["البيان", "+", "−"], ["إجمالي فائض الاستغلال", "", ""], ["المنتوجات العملياتية الأخرى ما عدا ح/752", "", ""], ["الأعباء العملياتية الأخرى ما عدا ح/652", "", ""], ["المنتوجات المالية ما عدا ح/765 و ح/767", "", ""], ["الأعباء المالية ما عدا ح/665 و ح/667", "", ""], ["الضرائب الواجب دفعها عن النتائج العادية", "", ""], ["المجموع", "", ""], ["قدرة التمويل الذاتي", "", ""]]}, {"k": "caf2", "g": "الكشوف المالية", "n": "قدرة التمويل الذاتي (2)", "d": "انطلاقا من صافي نتيجة السنة المالية", "title": "قدرة التمويل الذاتي انطلاقا من صافي نتيجة السنة المالية", "cw": [470, 150, 150], "cells": [["البيان", "+", "−"], ["النتيجة الصافية للسنة المالية", "", ""], ["مخصصات الاهتلاكات والمؤونات وخسائر القيمة", "", ""], ["استرجاع على خسائر القيمة والمؤونات", "", ""], ["ح/752 فوائض القيمة عن خروج الأصول المثبتة غير المالية", "", ""], ["ح/652 نواقص القيمة عن خروج الأصول المثبتة غير المالية", "", ""], ["ح/765 + ح/767", "", ""], ["ح/665 + ح/667", "", ""], ["المجموع", "", ""], ["قدرة التمويل الذاتي", "", ""]]}, {"k": "actif", "g": "الكشوف المالية", "n": "الميزانية المحاسبية: الأصول", "d": "القيمة الإجمالية، الاهتلاكات، القيمة الصافية", "title": "الميزانية: جانب الأصول", "cw": [270, 160, 200, 200], "cells": [["الأصول", "القيمة الإجمالية", "الاهتلاكات وخسائر القيمة", "القيمة المحاسبية الصافية"], ["الأصول غير الجارية", "", "", ""], ["التثبيتات المعنوية", "", "", ""], ["التثبيتات العينية", "", "", ""], ["التثبيتات المالية", "", "", ""], ["مجموع الأصول غير الجارية", "", "", ""], ["الأصول الجارية", "", "", ""], ["المخزونات", "", "", ""], ["الزبائن والحسابات الملحقة", "", "", ""], ["المدينون الآخرون", "", "", ""], ["القيم المنقولة للتوظيف", "", "", ""], ["البنوك الحسابات الجارية", "", "", ""], ["الصندوق", "", "", ""], ["مجموع الأصول الجارية", "", "", ""], ["المجموع العام للأصول", "", "", ""]]}, {"k": "passif", "g": "الكشوف المالية", "n": "الميزانية المحاسبية: الخصوم", "d": "رؤوس الأموال، الخصوم غير الجارية والجارية", "title": "الميزانية: جانب الخصوم", "cw": [320, 180], "cells": [["الخصوم", "المبالغ"], ["رؤوس الأموال الخاصة", ""], ["رأس المال", ""], ["النتيجة الصافية للسنة المالية", ""], ["مجموع رؤوس الأموال الخاصة", ""], ["الخصوم غير الجارية", ""], ["الاقتراضات لدى مؤسسات القرض", ""], ["مؤونة الأخطار", ""], ["مجموع الخصوم غير الجارية", ""], ["الخصوم الجارية", ""], ["الموردون والحسابات الملحقة", ""], ["الضرائب الدائنة", ""], ["المساهمات البنكية الجارية", ""], ["مجموع الخصوم الجارية", ""], ["المجموع العام للخصوم", ""]]}, {"k": "fonct", "g": "الكشوف المالية", "n": "الميزانية الوظيفية", "d": "الاستخدامات والموارد، المبالغ و%", "title": "الميزانية الوظيفية", "cw": [210, 140, 70, 210, 140, 70], "cells": [["الأصول", "المبالغ", "%", "الخصوم", "المبالغ", "%"], ["الاستخدامات الثابتة", "", "", "الموارد الثابتة", "", ""], ["", "", "", "- الموارد الخاصة", "", ""], ["", "", "", "- الديون المالية", "", ""], ["الأصول المتداولة", "", "", "الخصوم المتداولة", "", ""], ["- للاستغلال", "", "", "- للاستغلال", "", ""], ["- خارج الاستغلال", "", "", "- خارج الاستغلال", "", ""], ["- خزينة الأصول", "", "", "- خزينة الخصوم", "", ""], ["المجموع", "", "", "المجموع", "", ""]]}, {"k": "repfunc", "g": "الكشوف المالية", "n": "إعادة توزيع الأعباء حسب الوظائف", "d": "الشراء، التجارية، الإدارة", "title": "جدول إعادة توزيع الأعباء حسب الوظائف", "cw": [230, 150, 140, 160, 140], "cells": [["البيان", "المبلغ الموزع", "وظيفة الشراء", "الوظيفة التجارية", "وظيفة الإدارة"], ["الأعباء حسب الطبيعة", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""], ["المجموع", "", "", "", ""]]}, {"k": "repart", "g": "محاسبة التكاليف", "n": "توزيع الأعباء غير المباشرة", "d": "المراكز المساعدة والرئيسية، وحدة العمل", "title": "جدول توزيع الأعباء غير المباشرة", "cw": [230, 110, 110, 110, 110, 110, 110], "cells": [["البيان", "الإدارة", "الصيانة", "التموين", "الورشة 1", "الورشة 2", "التوزيع"], ["مجموع التوزيع الأولي", "", "", "", "", "", ""], ["التوزيع الثانوي:", "", "", "", "", "", ""], ["- الإدارة", "", "", "", "", "", ""], ["- الصيانة", "", "", "", "", "", ""], ["مجموع التوزيع الثانوي", "", "", "", "", "", ""], ["طبيعة وحدة العمل", "", "", "", "", "", ""], ["عدد وحدات العمل", "", "", "", "", "", ""], ["تكلفة وحدة العمل", "", "", "", "", "", ""]]}, {"k": "cost1", "g": "محاسبة التكاليف", "n": "حساب تكلفة (مادة أو منتج واحد)", "d": "الكمية، التكلفة الوحدوية، المبلغ", "title": "تكلفة شراء المادة ...", "cw": [300, 130, 160, 170], "cells": [["البيان", "الكمية", "التكلفة الوحدوية", "المبلغ"], ["ثمن الشراء", "", "", ""], ["أعباء الشراء المباشرة", "", "", ""], ["أعباء الشراء غير المباشرة", "", "", ""], ["تكلفة شراء الفترة", "", "", ""]]}, {"k": "cost2", "g": "محاسبة التكاليف", "n": "حساب تكلفة لمنتجين P1 و P2", "d": "الكمية، ت.و، المبلغ لكل منتج", "title": "تكلفة ... للمنتجين P1 و P2", "cw": [250, 100, 100, 140, 100, 100, 140], "cells": [["البيان", "الكمية P1", "ت.و P1", "المبلغ P1", "الكمية P2", "ت.و P2", "المبلغ P2"], ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""], ["المجموع", "", "", "", "", "", ""]]}, {"k": "resnet", "g": "محاسبة التكاليف", "n": "النتيجة التحليلية الصافية", "d": "العناصر الإضافية والأعباء غير المعتبرة", "title": "النتيجة التحليلية الصافية", "cw": [360, 170], "cells": [["البيان", "المبالغ"], ["النتيجة التحليلية الإجمالية", ""], ["+ العناصر الإضافية", ""], ["− الأعباء غير المعتبرة", ""], ["النتيجة التحليلية الصافية", ""]]}, {"k": "cash", "g": "الاستثمار والقروض", "n": "التدفقات النقدية الصافية", "d": "من المنتوجات المتوقعة حتى قدرة التمويل الذاتي", "title": "جدول التدفقات النقدية الصافية", "cw": [230, 125, 125, 125, 125, 125], "cells": [["البيان", "السنة 1", "السنة 2", "السنة 3", "السنة 4", "السنة 5"], ["المنتوجات المتوقعة", "", "", "", "", ""], ["الأعباء المتوقعة", "", "", "", "", ""], ["مخصصات الاهتلاك", "", "", "", "", ""], ["مجموع الأعباء", "", "", "", "", ""], ["النتيجة قبل الضرائب", "", "", "", "", ""], ["الضرائب على الأرباح", "", "", "", "", ""], ["النتيجة الصافية", "", "", "", "", ""], ["قدرة التمويل الذاتي", "", "", "", "", ""]]}, {"k": "loan", "g": "الاستثمار والقروض", "n": "جدول استهلاك القرض", "d": "الفائدة، الاستهلاك، الدفعة", "title": "جدول استهلاك القرض", "cw": [70, 220, 130, 140, 130, 220], "cells": [["المدة", "رأس المال المتبقي في بداية المدة", "الفائدة", "الاستهلاك", "الدفعة", "رأس المال المتبقي في نهاية المدة"], ["", "", "", "", "", ""], ["", "", "", "", "", ""], ["", "", "", "", "", ""], ["", "", "", "", "", ""], ["", "", "", "", "", ""]]}, {"k": "blank", "g": "أخرى", "n": "جدول فارغ", "d": "4 أعمدة × 4 أسطر، تزيد وتنقص كيما تحب", "title": "", "cw": [150, 150, 150, 150], "cells": [["", "", "", ""], ["", "", "", ""], ["", "", "", ""], ["", "", "", ""]]}];
+function insertTable(k){
+ const t=TPL.find(x=>x.k===k),v=V();
+ const o={t:'table',id:nid(),title:t.title,cw:t.cw.slice(),cells:t.cells.map(r=>r.slice()),rh:46,fs:TBF[1],c:isDark()?'#f3f3f6':'#1a1a1a'};
+ const s=tSize(o);if(s.w>W/v.z*.95){const z=clamp(W*.95/s.w),cx=v.x+W/v.z/2,cy=v.y+H/v.z/2;v.z=z;v.x=cx-W/z/2;v.y=cy-H/z/2}
+ o.x=v.x+W/v.z/2-s.w/2;o.y=v.y+H/v.z/2-s.h/2;if(s.h>H/v.z*.9)o.y=v.y+30/v.z;
+ pushHist();P().objs.push(o);setTool('select');sel=o;close();dirty=true;save();ui();
+ tableEditor(o,true);
+}
+function tableSheet(){
+ let g0='';modal('جداول التسيير',TPL.map(t=>{const h=t.g!==g0?`<div class="grp">${t.g}</div>`:'';g0=t.g;return h+`<button class="mi" data-k="${t.k}">${svg(ICON.table)}<span>${t.n}</span><small>${t.d}</small></button>`}).join(''),'');
+ $('#boxB').onclick=e=>{const b=e.target.closest('[data-k]');if(b)insertTable(b.dataset.k)};
+}
+function tableEditor(o){
+ let cells=o.cells.map(r=>r.slice()),cw=o.cw.slice();
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const grid=()=>{const n=cells[0].length;$('#tg').style.gridTemplateColumns=`repeat(${n},minmax(110px,1fr))`;$('#tg').innerHTML=cells.map((r,ri)=>r.map((s,ci)=>`<input dir="auto" class="${ri===0?'h':''}" data-r="${ri}" data-c="${ci}" value="${esc(s)}">`).join('')).join('')};
+ modal('تعديل الجدول',`<input class="fld" id="tTitle" dir="auto" placeholder="عنوان الجدول (اختياري)" value="${esc(o.title||'')}">
+ <div class="row"><button class="btn" data-a="r+">+ سطر</button><button class="btn" data-a="r-">− سطر</button><button class="btn" data-a="c+">+ عمود</button><button class="btn" data-a="c-">− عمود</button></div>
+ <div class="tgw"><div class="tg" id="tg"></div></div>
+ <p style="color:var(--mu);font-size:13px;margin:8px 0 0">السطر الأول هو رأس الجدول. السطر اللي يبدا برقم وشرطة (مثلا «1- …») يتلوّن كمجموع.</p>`,
+ `<button class="btn pr" id="tOk">حفظ</button><button class="btn" id="tNo">إلغاء</button>`);
+ grid();
+ $('#tg').oninput=e=>{const i=e.target;cells[+i.dataset.r][+i.dataset.c]=i.value};
+ $('#boxB').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const n=cells[0].length;
+  if(a==='r+')cells.push(Array(n).fill(''));if(a==='r-'&&cells.length>1)cells.pop();
+  if(a==='c+'){cells.forEach(r=>r.push(''));cw.push(130)}if(a==='c-'&&n>1){cells.forEach(r=>r.pop());cw.pop()}grid()};
+ $('#tNo').onclick=close;
+ $('#tOk').onclick=()=>{pushHist();o.cells=cells;o.cw=cw;o.title=$('#tTitle').value.trim();close();dirty=true;save();ui()};
+}
+function openEdit(o){if(o.t==='text'){setTool('select');editText(o,false)}else if(o.t==='table')tableEditor(o)}
+
+/* ---------- images and PDF ---------- */
+function readImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{let w=i.naturalWidth,h=i.naturalHeight,k=Math.min(1,1600/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res({src:c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.82),w:c.width,h:c.height})};i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+function addImage(im){const v=V(),k=Math.min(1,(W/v.z*.7)/im.w,(H/v.z*.7)/im.h),w=im.w*k,h=im.h*k;const o={t:'img',id:nid(),src:im.src,x:v.x+W/v.z/2-w/2,y:v.y+H/v.z/2-h/2,w,h,c:'#000'};pushHist();P().objs.push(o);setTool('select');sel=o;dirty=true;save();ui()}
+$('#fImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{addImage(await readImg(f))}catch(_){toast('ما قدرناش نقراو الصورة')}};
+const loadS=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+$('#fPdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{toast('جاري فتح الـ PDF…',60000);await loadS(PDFJS+'pdf.worker.min.js');await loadS(PDFJS+'pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;pushHist();
+  for(let n=1;n<=pdf.numPages;n++){toast(`جاري تحميل الصفحة ${n} من ${pdf.numPages}`,60000);
+   const pg=await pdf.getPage(n),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1400/v1.width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+   const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise;
+   if(!(n===1&&P().objs.length===0)){doc.pages.splice(doc.cur+1,0,newPage('white'));doc.cur++}
+   const h=1000*vp.height/vp.width;P().objs.push({t:'img',id:nid(),src:c.toDataURL('image/jpeg',.8),x:0,y:0,w:1000,h,c:'#000'});fitView()}
+  toast(`تم: ${pdf.numPages} صفحة`);sel=null;dirty=true;save();ui()}
+ catch(err){toast('ما قدرناش نفتحو هذا الملف PDF')}};
+function fitView(){const p=P();if(!p.objs.length){p.view={x:0,y:0,z:1};return}let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const o of p.objs){const r=bbox(o);a=Math.min(a,r.x);b=Math.min(b,r.y);c=Math.max(c,r.x+r.w);d=Math.max(d,r.y+r.h)}const z=clamp(Math.min(W/(c-a+60),H/(d-b+60)));p.view={z,x:(a+c)/2-W/z/2,y:(b+d)/2-H/z/2};dirty=true}
+
+/* ---------- export ---------- */
+function renderPage(p,maxDim){
+ let a=1e9,b=1e9,c=-1e9,d=-1e9;
+ const vis=p.objs.filter(o=>!o.hid);if(vis.length){for(const o of vis){const r=bbox(o);a=Math.min(a,r.x);b=Math.min(b,r.y);c=Math.max(c,r.x+r.w);d=Math.max(d,r.y+r.h)}a-=40;b-=40;c+=40;d+=40}
+ else{const v=p.view;a=v.x;b=v.y;c=v.x+W/v.z;d=v.y+H/v.z}
+ const w=c-a,h=d-b,k=Math.min(2,maxDim/Math.max(w,h)),cn=document.createElement('canvas');cn.width=Math.round(w*k);cn.height=Math.round(h*k);
+ const x=cn.getContext('2d');x.setTransform(k,0,0,k,-a*k,-b*k);drawBg(x,p.bg,a,b,w,h,1);for(const o of p.objs)if(!o.hid)drawObj(x,o);return cn
+}
+function download(blob,name){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(_){}}
+function exportPNG(){const c=renderPage(P(),3000),url=c.toDataURL('image/png');c.toBlob(b=>download(b,`sexou-page-${doc.cur+1}.png`));
+ modal('الصفحة كصورة',`<div id="prev"><img src="${url}" alt="صورة الصفحة"></div><p style="color:var(--mu);font-size:14px">إذا ما تحمّلتش وحدها: في الهاتف اضغط مطوّلا على الصورة ← حفظ، وفي الحاسوب كليك يمين ← حفظ الصورة.</p>`,`<button class="btn" id="cls">غلق</button>`);$('#cls').onclick=close}
+async function exportPDF(){close();try{toast('جاري تحضير الـ PDF…',60000);await loadS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');const{jsPDF}=window.jspdf;let pdf;
+ doc.pages.forEach((p,i)=>{const c=renderPage(p,2200),w=c.width,h=c.height,o=w>=h?'l':'p',fw=842,fh=fw*h/w;if(!i)pdf=new jsPDF({orientation:o,unit:'pt',format:[fw,fh]});else pdf.addPage([fw,fh],o);pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,fw,fh)});
+ download(pdf.output('blob'),'sexou-lesson.pdf');toast('الـ PDF جاهز — إذا ما تحمّلش، افتح السبورة في المتصفح مباشرة')}catch(_){toast('ما قدرناش نحضرو الـ PDF')}}
+function saveFile(){download(new Blob([JSON.stringify(doc)],{type:'application/json'}),'sexou-lesson.json');toast('تم حفظ الدرس كملف')}
+$('#fJson').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.pages||!d.pages.length)throw 0;pushHist();doc=d;doc.cur=0;sel=null;dirty=true;save();ui();toast('تم فتح الدرس')}catch(_){toast('هذا الملف ماشي درس سبورة')}};r.readAsText(f)};
+
+/* ---------- pages ---------- */
+function goPage(i){if(editing)commitText();doc.cur=Math.max(0,Math.min(doc.pages.length-1,i));sel=null;dirty=true;save();ui()}
+$('#pPrev').onclick=()=>goPage(doc.cur-1);$('#pNext').onclick=()=>goPage(doc.cur+1);
+$('#pAdd').onclick=()=>{pushHist();doc.pages.splice(doc.cur+1,0,newPage(P().bg));goPage(doc.cur+1)};
+$('#bgBtn').onclick=()=>{pushHist();const p=P(),nb=BGORD[(BGORD.indexOf(p.bg)+1)%BGORD.length],wasDark=p.bg==='dark';p.bg=nb;
+ if(nb==='dark'&&color==='#111111')color='#ffffff';if(wasDark&&color==='#ffffff')color='#111111';
+ dirty=true;save();ui();toast('الخلفية: '+BGS[nb])};
+$('#showAll').onclick=()=>{pushHist();P().objs.forEach(o=>delete o.hid);dirty=true;save();ui()};
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+$('#zoom').onclick=()=>zoomAt(W/2,H/2,1);
+
+/* ---------- menu, modal, toast ---------- */
+function modal(h,body,foot){$('#boxH').textContent=h;$('#boxB').innerHTML=body;$('#boxB').onclick=null;$('#boxF').innerHTML=foot;$('#boxF').style.display=foot?'flex':'none';$('#veil').classList.add('on')}
+function close(){$('#veil').classList.remove('on')}
+$('#veil').addEventListener('pointerdown',e=>{if(e.target.id==='veil')close()});
+let tT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms||2600)}
+const MENU=[
+ ['img','إدراج صورة',ICON.image,()=>{close();$('#fImg').click()}],
+ ['pdf','إدراج ملف PDF (كل صفحة في صفحة)','M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6',()=>{close();$('#fPdf').click()}],
+ ['tbl','جداول التسيير',ICON.table,()=>tableSheet()],
+ ['bg','تبديل الخلفية','M4 4h16v16H4zM4 12h16M12 4v16',()=>{close();$('#bgBtn').click()}],
+ ['sv','حفظ الدرس (ملف)','M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',()=>{close();saveFile()}],
+ ['op','فتح درس محفوظ','M4 7h6l2 2h8v10H4z',()=>{close();$('#fJson').click()}],
+ ['png','تصدير الصفحة كصورة',ICON.image,()=>exportPNG()],
+ ['epdf','تصدير الدرس كامل PDF','M12 4v11M7 10l5 5 5-5M5 20h14',()=>exportPDF()],
+ ['fs','ملء الشاشة','M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',()=>{close();try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(_){}}],
+ ['kb','اختصارات لوحة المفاتيح','M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10',()=>keys()],
+ ['clr','مسح الصفحة','M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',()=>{close();if(!P().objs.length)return;pushHist();P().objs=[];sel=null;dirty=true;save();ui();toast('تمسحت الصفحة — «رجوع» يرجّعها')},'dg'],
+ ['del','حذف الصفحة','M5 7h14M7 7l1 13h8l1-13M10 11v5M14 11v5',()=>{close();if(doc.pages.length<2){toast('ما تنجمش تحذف الصفحة الوحيدة');return}pushHist();doc.pages.splice(doc.cur,1);goPage(Math.min(doc.cur,doc.pages.length-1));toast('تحذفت الصفحة — «رجوع» يرجّعها')},'dg']
+];
+$('#menuBtn').onclick=()=>{modal('القائمة',MENU.map(m=>`<button class="mi ${m[4]||''}" data-m="${m[0]}">${svg(m[2])}<span>${m[1]}</span></button>`).join(''),'');$('#boxB').onclick=e=>{const b=e.target.closest('[data-m]');if(b)MENU.find(m=>m[0]===b.dataset.m)[3]()}};
+function keys(){modal('اختصارات لوحة المفاتيح',`<div class="kb">${[['V','تحديد ونقل'],['H / Space','تحريك السبورة'],['P','قلم'],['M','قلم تظليل'],['E','ممحاة'],['L / A','خط / سهم'],['R / O','مستطيل / دائرة'],['T','نص'],['K','مؤشر ليزر'],['G','ضوء على عنصر'],['Shift','خط مستقيم بزوايا / مربع ودائرة كاملين'],['Ctrl+Z / Ctrl+Y','رجوع / إعادة'],['Delete','حذف المحدد'],['Ctrl+D','نسخ المحدد'],['Ctrl+V','لصق صورة'],['Ctrl + عجلة','تكبير وتصغير'],['PageUp / PageDown','الصفحة السابقة / التالية']].map(([k,t])=>`<kbd>${k}</kbd><span>${t}</span>`).join('')}</div>`,`<button class="btn" id="cls">غلق</button>`);$('#cls').onclick=close}
+
+/* ---------- rail and props ---------- */
+$('#rail').innerHTML=TOOLS.map(([k,n,s])=>`<button class="tb" data-t="${k}" title="${n} (${s})" aria-label="${n}">${svg(ICON[k])}</button>`).join('')+'<hr>'+
+ `<button class="tb" id="rTbl" title="جداول التسيير" aria-label="جداول التسيير">${svg(ICON.table)}</button><button class="tb" id="rImg" title="إدراج صورة" aria-label="إدراج صورة">${svg(ICON.image)}</button>`;
+$('#rail').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)};
+$('#rTbl').onclick=tableSheet;$('#rImg').onclick=()=>$('#fImg').click();
+function setTool(t){if(editing)commitText();tool=t;if(t!=='select')sel=null;cv.style.cursor={hand:'grab',select:'default',text:'text',laser:'none'}[t]||'crosshair';dirty=true;ui()}
+function applyToSel(fn){if(sel&&tool==='select'&&P().objs.includes(sel)){pushHist();fn(sel);dirty=true;save()}}
+function ui(){
+ document.querySelectorAll('#rail [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool));
+ $('#pLbl').textContent=`${doc.cur+1} / ${doc.pages.length}`;$('#pPrev').disabled=doc.cur===0;$('#pNext').disabled=doc.cur===doc.pages.length-1;
+ $('#undo').disabled=!undoS.length;$('#redo').disabled=!redoS.length;$('#zoom').textContent=Math.round(V().z*100)+'%';
+ const nh=P().objs.filter(o=>o.hid).length,sa=$('#showAll');sa.style.display=nh?'block':'none';sa.textContent=`إظهار (${nh})`;
+ stage.style.background=isDark()?'#16181b':'#fff';
+ const hasSel=sel&&tool==='select'&&P().objs.includes(sel);
+ const showStyle=!['hand','eraser','laser','spot'].includes(tool)&&(tool!=='select'||hasSel);
+ let h='';
+ if(showStyle){h+=COLORS.map(c=>`<button class="sw ${c===color?'on':''}" data-c="${c}" aria-label="لون"><i style="background:${c}"></i></button>`).join('')+`<label class="cpick" title="لون آخر" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"><input type="color" id="cIn" value="${color}"></label><span class="vs"></span>`+[0,1,2].map(i=>`<button class="sz ${i===sizeI?'on':''}" data-s="${i}" aria-label="حجم"><i style="width:${[6,11,17][i]}px;height:${[6,11,17][i]}px"></i></button>`).join('')}
+ const sb=$('#selbar');sb.innerHTML=hasSel?`${sel.t==='text'||sel.t==='table'?'<button class="pb pr" data-x="edit">تعديل</button>':''}${sel.t==='text'?'<button class="pb" data-x="bold">'+(sel.b?'عادي':'عريض')+'</button>':''}<button class="pb" data-x="hide">إخفاء</button><button class="pb" data-x="dup">نسخ</button><button class="pb" data-x="front">للأمام</button><button class="pb dg" data-x="del">حذف</button>`:'';sb.style.display=hasSel?'flex':'none';
+ if(tool==='laser')h='<span style="padding:4px 8px;color:var(--mu)">مؤشر الليزر: أشّر للتلاميذ، ويختفي وحدو</span>';
+ if(tool==='eraser')h='<span style="padding:4px 8px;color:var(--mu)">اسحب باش تمسح الكتابة، ولا اضغط على جدول، نص ولا صورة باش تمحيه</span>';
+ if(tool==='spot')h='<span style="padding:4px 8px;color:var(--mu)">ارسم مربع على العنصر</span>'+(P().spot?'<button class="pb pr" data-x="spotoff">إطفاء الضوء</button>':'');
+ const pr=$('#props');pr.innerHTML=h;pr.style.display=h?'flex':'none';
+}
+const actClick=e=>{
+ const c=e.target.closest('[data-c]'),s=e.target.closest('[data-s]'),x=e.target.closest('[data-x]');
+ if(c){color=c.dataset.c;applyToSel(o=>o.c=color)}
+ if(s){sizeI=+s.dataset.s;applyToSel(o=>{if(o.t==='pen')o.w=o.hl?PEN[sizeI]*5:PEN[sizeI];else if(o.x1!==undefined)o.w=SHP[sizeI];else if(o.t==='text')o.fs=TXT[sizeI];else if(o.t==='table')o.fs=TBF[sizeI]})}
+ if(x){const a=x.dataset.x,objs=P().objs;
+  if(a==='spotoff'){P().spot=null;dirty=true;save();ui();return}
+  if(a==='edit')return openEdit(sel);
+  if(a==='bold')applyToSel(o=>o.b=!o.b);
+  if(a==='hide'){applyToSel(o=>o.hid=true);sel=null;toast('تخبّى — زر «إظهار» يرجّعو')}
+  if(a==='del'){pushHist();objs.splice(objs.indexOf(sel),1);sel=null}
+  if(a==='dup')dup();
+  if(a==='front'){pushHist();objs.splice(objs.indexOf(sel),1);objs.push(sel)}
+  dirty=true;save()}
+ ui();
+};
+$('#props').onclick=actClick;$('#selbar').onclick=actClick;
+$('#props').addEventListener('input',e=>{if(e.target.id==='cIn'){color=e.target.value;applyToSel(o=>o.c=color)}});
+function dup(){if(!sel)return;const n=xform(sel,0,0,1,1,24,24);n.id=nid();pushHist();P().objs.push(n);sel=n;dirty=true;save();ui()}
+
+/* ---------- keyboard and paste ---------- */
+const KMAP={v:'select',h:'hand',p:'pen',m:'hl',e:'eraser',l:'line',a:'arrow',r:'rect',o:'ellipse',t:'text',k:'laser',g:'spot'};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea'))return;if($('#veil').classList.contains('on')){if(e.key==='Escape')close();return}
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+ if(mod&&k==='y'){e.preventDefault();redo();return}
+ if(mod&&k==='d'){e.preventDefault();dup();return}
+ if(mod)return;
+ if(e.code==='Space'){spaceDown=true;cv.style.cursor='grab';e.preventDefault();return}
+ if((k==='delete'||k==='backspace')&&sel&&tool==='select'){pushHist();P().objs.splice(P().objs.indexOf(sel),1);sel=null;dirty=true;save();ui();return}
+ if(k==='pagedown')return goPage(doc.cur+1);if(k==='pageup')return goPage(doc.cur-1);
+ if(k==='+'||k==='=')return zoomAt(W/2,H/2,V().z*1.2);if(k==='-')return zoomAt(W/2,H/2,V().z/1.2);
+ if(k==='escape'){P().spot=null;sel=null;dirty=true;ui();return}
+ if(KMAP[k])setTool(KMAP[k]);
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;setTool(tool)}});
+document.addEventListener('paste',async e=>{if(e.target.matches('input,textarea'))return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();try{addImage(await readImg(it.getAsFile()))}catch(_){}}});
+stage.addEventListener('dragover',e=>e.preventDefault());
+stage.addEventListener('drop',async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;if(f.type==='application/pdf'){const dt=new DataTransfer();dt.items.add(f);$('#fPdf').files=dt.files;$('#fPdf').onchange({target:$('#fPdf')})}else if(f.type.startsWith('image/')){try{addImage(await readImg(f))}catch(_){}}});
+
+/* ---------- start ---------- */
+doc=load();
+if(!doc){firstFit=true;doc={pages:[newPage('grid')],cur:0};const p=doc.pages[0];
+ p.objs.push({t:'text',id:nid(),x:40,y:40,s:'مرحبا بيك في سبورة SeXou',c:'#e6007e',fs:40,b:true});
+ p.objs.push({t:'text',id:nid(),x:40,y:110,s:'جرّب الأدوات في الشريط، ولمّا تكمّل: القائمة ← مسح الصفحة',c:'#111111',fs:22});
+ p.objs.push({t:'table',id:nid(),x:40,y:180,title:'مثال: شراء بضائع بشيك بنكي',cw:[80,80,300,130,130],rh:46,fs:20,c:'#1a1a1a',cells:[['ح/ مدين','ح/ دائن','البيان','مبلغ مدين','مبلغ دائن'],['380','','مشتريات البضائع المستهلكة','50 000',''],['','512','البنوك والحسابات الجارية','','50 000']]});
+ p.objs.push({t:'arrow',id:nid(),x1:560,y1:430,x2:700,y2:350,c:'#e6007e',w:3});
+ p.objs.push({t:'text',id:nid(),x:430,y:440,s:'انقر مرتين على الجدول باش تعدّلو',c:'#e6007e',fs:20});
+}
+document.fonts&&document.fonts.load('16px Cairo').then(()=>document.fonts.load('700 16px Cairo')).then(()=>dirty=true).catch(()=>{});
+SX_onImg=()=>dirty=true;
+window.SXE={get doc(){return doc},get W(){return W},get H(){return H},redraw(){dirty=true},toast,modal,close,bbox:o=>bbox(o)};
+setTool('pen');
+(function loop(){if(dirty||laser.length){dirty=false;draw()}requestAnimationFrame(loop)})();
+}
+</script>
+<script src="net.js"></script>
+<script src="teacher-live.js"></script>
+</body>
+</html>
