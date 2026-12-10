@@ -14,13 +14,18 @@ function bbox(o){
  if(o.t==='table'){const s=tSize(o);return{x:o.x,y:o.y,w:s.w,h:s.h}}
  return{x:o.x,y:o.y,w:o.w,h:o.h}
 }
+// الورقة: حدود ثابتة، والتلاميذ يشوفوها كاملة ديما
+const SX_SHEET={x:0,y:0,w:1000,h:1550};
 function drawBg(c,bg,x,y,w,h,lw){
- const dk=bg==='dark';c.fillStyle=dk?'#16181b':'#ffffff';c.fillRect(x,y,w,h);
+ const dk=bg==='dark',S=SX_SHEET;
+ c.fillStyle=dk?'#0b0c0e':'#c9ced8';c.fillRect(x,y,w,h);
+ c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=18;c.fillStyle=dk?'#16181b':'#ffffff';c.fillRect(S.x,S.y,S.w,S.h);c.restore();
  if(bg!=='grid'&&bg!=='lines'&&bg!=='dark')return;
+ c.save();c.beginPath();c.rect(S.x,S.y,S.w,S.h);c.clip();const x2=Math.min(x+w,S.x+S.w),y2=Math.min(y+h,S.y+S.h);x=Math.max(x,S.x);y=Math.max(y,S.y);w=x2-x;h=y2-y;if(w<=0||h<=0){c.restore();return}
  const s=40;c.strokeStyle=dk?'#262a2f':(bg==='grid'?'#e4e7ec':'#d9dee8');c.lineWidth=lw;c.beginPath();
  for(let yy=Math.floor(y/s)*s;yy<y+h;yy+=s){c.moveTo(x,yy);c.lineTo(x+w,yy)}
  if(bg!=='lines')for(let xx=Math.floor(x/s)*s;xx<x+w;xx+=s){c.moveTo(xx,y);c.lineTo(xx,y+h)}
- c.stroke();
+ c.stroke();c.restore();
 }
 function getImg(src){if(src&&src[0]==='@'){const d=SX_ASSETS[src.slice(1)];if(!d)return null;src=d}let i=SX_IMGS.get(src);if(!i){i=new Image();i.onload=()=>SX_onImg();i.src=src;SX_IMGS.set(src,i)}return i}
 function drawObj(c,o){
