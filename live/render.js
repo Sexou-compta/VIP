@@ -15,7 +15,7 @@ function bbox(o){
  return{x:o.x,y:o.y,w:o.w,h:o.h}
 }
 // الورقة: حدود ثابتة، والتلاميذ يشوفوها كاملة ديما
-const SX_SHEET={x:0,y:0,w:1000,h:1550};
+const SX_SHEET={x:0,y:0,w:1280,h:720};
 function drawBg(c,bg,x,y,w,h,lw){
  const dk=bg==='dark',S=SX_SHEET;
  c.fillStyle=dk?'#0b0c0e':'#c9ced8';c.fillRect(x,y,w,h);
