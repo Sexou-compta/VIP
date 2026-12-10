@@ -126,7 +126,7 @@ function wire(o) {
 function sendAssets() { for (const [src, id] of assetOf) if (!sentA.has(id)) { net.send({ t: "asset", id, d: src }); sentA.add(id); } }
 function wirePages() { return SXE.doc.pages.map((p) => ({ bg: p.bg, spot: p.spot || null, objs: p.objs.map(wire) })); }
 function remember(pages) { last = pages.map((p) => ({ bg: p.bg, spot: JSON.stringify(p.spot), ids: p.objs.map((o) => o.id), js: new Map(p.objs.map((o) => [o.id, JSON.stringify(o)])) })); }
-function resetSync() { last = null; sentA = new Set(); lastCur = -1; }
+function resetSync() { last = null; sentA = new Set(); lastCur = -1; lastView = ""; lastDraft = null; }
 function sendFull() {
   if (!net || !net.ready) return;
   const pages = wirePages(); sendAssets();
@@ -148,7 +148,7 @@ function syncNow() {
   remember(pages);
   if (SXE.doc.cur !== lastCur) { lastCur = SXE.doc.cur; net.send({ t: "cur", i: lastCur }); }
 }
-let fT = 0, lastDraft = null, laserT = 0, lastView = "";
+let fT = 0, lastDraft = null, laserT = 0, lastView = "", lastViewMsg = null;
 const SXL = {
   changed() { if (!syncT) syncT = setTimeout(syncNow, 120); },
   frame(f) {
@@ -164,13 +164,17 @@ const SXL = {
     const v = f.view, vs = [Math.round(v.x), Math.round(v.y), Math.round(f.W / v.z), Math.round(f.H / v.z), f.cur].join();
     if (vs !== lastView) {
       lastView = vs; clearTimeout(SXL.vT);
-      SXL.vT = setTimeout(() => net && net.ready && net.send({ t: "view", x: v.x, y: v.y, w: f.W / v.z, h: f.H / v.z }), 120);
+      lastViewMsg = { t: "view", x: v.x, y: v.y, w: f.W / v.z, h: f.H / v.z };
+      const vm = lastViewMsg;
+      SXL.vT = setTimeout(() => net && net.ready && net.send(vm), 120);
     }
   },
 };
 window.SXL = SXL;
 // the laser needs frames even when nothing else moves
 setInterval(() => { if (net && net.ready) SXE.redraw(); }, 250);
+// students who join late or reconnect always get the teacher's view
+setInterval(() => { if (net && net.ready && LIVE && lastViewMsg) net.send(lastViewMsg); }, 4000);
 
 /* ---------- live on/off ---------- */
 $("#lGo").onclick = () => {
