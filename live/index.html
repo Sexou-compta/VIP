@@ -45,6 +45,15 @@ header .t small{color:var(--mut);font-size:12px}
 #chat .bar span{margin-inline-start:auto}
 #feed{overflow:auto;padding:6px 12px;display:flex;flex-direction:column;gap:6px;min-height:0}
 #chat.min #feed{display:none}
+#cbar .bd{display:none;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:800;place-items:center;padding:0 6px}
+#chat.min #cbar .bd.on{display:grid}
+@media (orientation:landscape) and (max-height:560px){
+ header{padding:4px 10px}.back{width:32px;height:32px}header .t b{font-size:14px;display:inline}header .t small{display:inline;margin-inline-start:8px}#snd{height:32px}
+ #wrap{grid-template-rows:auto minmax(0,1fr)}
+ #chat{position:fixed;left:8px;bottom:8px;width:min(340px,45vw);max-height:70dvh;border:1px solid var(--line);border-radius:16px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+ #chat.min form{display:none}
+ #follow{bottom:8px;left:auto;right:12px;transform:none}
+}
 .m{max-width:88%;padding:7px 11px;border-radius:14px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;line-height:1.6;align-self:flex-end}
 .m small{display:block;font-size:11px;color:var(--mut);font-weight:700}
 .m.t{background:#2a2110;border-color:#5a4a22}.m.t small{color:var(--gold)}
@@ -71,8 +80,8 @@ form button:disabled,textarea:disabled{opacity:.5}
     <button id="follow">رجوع لعرض الأستاذ</button>
     <div id="ov" class="on"><div class="c" id="ovc"><div class="ring"></div><h2>جاري الاتصال…</h2></div></div>
   </main>
-  <section id="chat">
-    <div class="bar" id="cbar"><b>الأسئلة</b><small id="cmode">سؤالك يوصل للأستاذ برك</small><span id="ctog">▾</span></div>
+  <section id="chat" class="min">
+    <div class="bar" id="cbar"><b>الأسئلة</b><i class="bd" id="cnew">0</i><small id="cmode">سؤالك يوصل للأستاذ برك</small><span id="ctog">▾</span></div>
     <div id="feed"></div>
     <form id="ask"><textarea id="q" dir="auto" maxlength="300" placeholder="اكتب سؤالك…"></textarea><button id="send">ابعث</button></form>
   </section>
@@ -91,6 +100,7 @@ const cv = $("#cv"), ctx = cv.getContext("2d"), stage = $("#stage");
 let W = 0, H = 0, dpr = 1, dirty = true;
 let board = { cur: 0, pages: [] }, draft = null, laser = [], tv = null, follow = true;
 let view = { x: 0, y: 0, z: 1 };
+let unread = 0, idleT = null;
 let LIVE = false, CHAT = false, FEED = [], MINE = [], AUDIO = null, joined = false, net = null;
 const A = { pc: null, key: "" };
 SX_onImg = () => (dirty = true);
@@ -135,7 +145,7 @@ function onMsg(m) {
       LIVE = m.on;
       if (!m.on) { ov('<div class="ico">👋</div><h2>الحصة كملت</h2><p>يعطيك الصحة! نتلاقاو في الحصة الجاية.</p><a class="big" href="../">رجوع لـ VIP</a>'); pill(false, "كملت"); stopAudio(); AUDIO = null; return; }
       FEED = []; MINE = []; chatUi(); screen(); break;
-    case "full": board = { cur: m.cur || 0, pages: m.pages || [] }; draft = null; dirty = true; break;
+    case "full": board = { cur: m.cur || 0, pages: m.pages || [] }; draft = null; if (follow) fit(); dirty = true; break;
     case "patch": if (applyPatch(board, m)) dirty = true; break;
     case "cur": board.cur = m.i; follow = true; $("#follow").style.display = "none"; dirty = true; break;
     case "asset": SX_ASSETS[m.id] = m.d; dirty = true; break;
@@ -144,7 +154,7 @@ function onMsg(m) {
     case "view": tv = m; if (follow) fit(); break;
     case "audio": AUDIO = m.a; syncAudio(); break;
     case "chat": CHAT = m.open; chatUi(); break;
-    case "feed": FEED.push(m.m); if (FEED.length > 200) FEED.shift(); chatUi(true); break;
+    case "feed": FEED.push(m.m); if (FEED.length > 200) FEED.shift(); if ($("#chat").classList.contains("min")) { unread++; } chatUi(true); break;
     case "feeddel": FEED = FEED.filter((f) => f.id !== m.id); chatUi(); break;
     case "ack": MINE.push({ k: "me", text: m.text, ts: Date.now() }); chatUi(true); break;
     case "slow": hint("استنى شوية قبل ما تبعث سؤال آخر"); break;
@@ -160,7 +170,8 @@ function resize() {
 }
 const ro = new ResizeObserver(resize); ro.observe(stage);
 function fit() {
-  if (!tv || !W) return;
+  if (!W) return;
+  if (!tv) { const pg = board.pages[board.cur]; if (!pg || !pg.objs.length) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const o of pg.objs) { const r = bbox(o); a = Math.min(a, r.x); b = Math.min(b, r.y); c = Math.max(c, r.x + r.w); d = Math.max(d, r.y + r.h); } const z = Math.min(W / (c - a + 40), H / (d - b + 40)); view = { z, x: (a + c) / 2 - W / z / 2, y: (b + d) / 2 - H / z / 2 }; dirty = true; return; }
   const z = Math.max(0.1, Math.min(W / tv.w, H / tv.h));
   view = { z, x: tv.x + tv.w / 2 - W / z / 2, y: tv.y + tv.h / 2 - H / z / 2 };
   dirty = true;
@@ -182,7 +193,8 @@ document.fonts && document.fonts.load("16px Cairo").then(() => document.fonts.lo
 // the student can look closer, then come back to the teacher's view
 const ptrs = new Map(); let pan = null, pinch = null;
 const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-function unfollow() { if (follow) { follow = false; $("#follow").style.display = "block"; } }
+function unfollow() { if (follow) { follow = false; $("#follow").style.display = "block"; } clearTimeout(idleT); idleT = setTimeout(refollow, 10000); }
+function refollow() { follow = true; $("#follow").style.display = "none"; fit(); }
 cv.addEventListener("pointerdown", (e) => {
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   ptrs.set(e.pointerId, pos(e));
@@ -205,7 +217,7 @@ cv.addEventListener("wheel", (e) => {
   e.preventDefault(); const s = pos(e), k = Math.exp(-e.deltaY * 0.01), z = Math.max(0.1, Math.min(8, view.z * k));
   const wx = s.x / view.z + view.x, wy = s.y / view.z + view.y; view = { z, x: wx - s.x / z, y: wy - s.y / z }; unfollow(); dirty = true;
 }, { passive: false });
-$("#follow").onclick = () => { follow = true; $("#follow").style.display = "none"; fit(); };
+$("#follow").onclick = () => { clearTimeout(idleT); refollow(); };
 
 /* ---------- voice ---------- */
 const AUTH = () => ({ "X-Code": CODE, "X-Device": DEV });
@@ -253,6 +265,7 @@ function chatUi(scroll) {
     const who = f.k === "t" ? "الأستاذ" : f.k === "q" ? "سؤال من تلميذ" : f.k === "me" ? "سؤالي · وصل للأستاذ ✓" : escHtml(f.name);
     return `<div class="m ${f.k === "t" ? "t" : f.k === "me" ? "me" : ""}"><small>${who}</small>${escHtml(f.text)}</div>`;
   }).join("") : '<div class="hint">سقسي الأستاذ هنا. الأسئلة الصحاح يعرضهم للكل بلا اسمك.</div>';
+  const b = $("#cnew"); b.textContent = unread; b.classList.toggle("on", unread > 0);
   const can = LIVE;
   $("#q").disabled = !can; $("#send").disabled = !can;
   if (scroll !== false) $("#feed").scrollTop = 1e9;
@@ -264,7 +277,10 @@ $("#ask").onsubmit = (e) => {
   net.send({ t: "q", text: t }); $("#q").value = "";
 };
 $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#ask").requestSubmit(); } });
-$("#cbar").onclick = () => { if (innerWidth >= 900) return; $("#chat").classList.toggle("min"); $("#ctog").textContent = $("#chat").classList.contains("min") ? "▴" : "▾"; };
+function setMin(v) { $("#chat").classList.toggle("min", v); $("#ctog").textContent = v ? "▴" : "▾"; if (!v) unread = 0; chatUi(); requestAnimationFrame(resize); }
+$("#cbar").onclick = () => { if (innerWidth >= 900 && !matchMedia("(orientation:landscape) and (max-height:560px)").matches) return; setMin(!$("#chat").classList.contains("min")); };
+$("#q").addEventListener("focus", () => { if ($("#chat").classList.contains("min") && !matchMedia("(orientation:landscape) and (max-height:560px)").matches) setMin(false); });
+if (innerWidth >= 900) $("#chat").classList.remove("min");
 chatUi();
 }
 </script>
