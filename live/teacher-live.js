@@ -8,6 +8,7 @@ const I = {
   chat: "M4 5h16v11H9l-5 4z",
   ppl: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 6.5M18 14a6 6 0 013.5 6",
   x: "M6 6l12 12M18 6L6 18",
+  frame: "M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4",
 };
 const ic = (d) => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
@@ -17,6 +18,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 #lbar button:disabled{opacity:.4}
 #lbar .on{background:#d62839;border-color:#d62839}
 #lbar .mic.on{background:#16a34a;border-color:#16a34a}
+#lbar #lFr.on{background:var(--mag);border-color:var(--mag)}
 #lbar .bd{min-width:20px;height:20px;border-radius:10px;background:var(--mag);font-size:12px;display:grid;place-items:center;padding:0 5px}
 #lbar .dot{width:10px;height:10px;border-radius:50%;background:#777}
 #lbar .dot.ok{background:#22c55e}#lbar .dot.bad{background:#ef4444}
@@ -57,6 +59,7 @@ $("#stage").insertAdjacentHTML("beforeend", `<div id="lbar">
   <button id="lGo" title="البث المباشر"><span class="dot" id="lDot"></span>${ic(I.live)}<span id="lGoT">ابدأ البث</span></button>
   <button id="lMic" class="mic" disabled title="الميكرو">${ic(I.micoff)}<span>الميكرو</span></button>
   <button id="lChat" title="الأسئلة والشات">${ic(I.chat)}<span>الأسئلة</span><i class="bd" id="lQn" style="display:none">0</i></button>
+  <button id="lFr" title="إطار التلاميذ: هذا واش يشوفو">${ic(I.frame)}<span>إطار التلاميذ</span></button>
   <button id="lPpl" title="الحاضرين">${ic(I.ppl)}<i class="bd" id="lPn" style="background:#333">0</i></button>
 </div>`);
 document.body.insertAdjacentHTML("beforeend", `<aside id="lp">
@@ -148,6 +151,17 @@ function syncNow() {
   remember(pages);
   if (SXE.doc.cur !== lastCur) { lastCur = SXE.doc.cur; net.send({ t: "cur", i: lastCur }); }
 }
+// إطار التلاميذ: مستطيل ثابت في الشاشة، التلاميذ يشوفو واش تحتو برك
+const RATIO = 2.2;
+let FR = null; try { FR = JSON.parse(localStorage.getItem("sxl_frame") || "null"); } catch (_) {}
+let frOn = FR ? FR.on !== false : true;
+function frRect(W, H) {
+  if (!FR || !FR.w) FR = { on: frOn, x: W * 0.15, w: W * 0.7 };
+  let w = Math.max(240, Math.min(FR.w, W - 20, (H - 70) * RATIO)), h = w / RATIO;
+  let x = Math.max(10, Math.min(FR.x, W - w - 10)), y = FR.y == null ? (H - h) / 2 : Math.max(60, Math.min(FR.y, H - h - 10));
+  return { x, y, w, h };
+}
+function frSave() { try { localStorage.setItem("sxl_frame", JSON.stringify(Object.assign({}, FR, { on: frOn }))); } catch (_) {} }
 let fT = 0, lastDraft = null, laserT = 0, lastView = "", lastViewMsg = null;
 const SXL = {
   changed() { if (!syncT) syncT = setTimeout(syncNow, 120); },
@@ -161,15 +175,54 @@ const SXL = {
       const pts = f.laser.filter((l) => l.t > laserT);
       if (pts.length) { laserT = pts[pts.length - 1].t; net.send({ t: "laser", pts: pts.map((l) => [Math.round(l.x), Math.round(l.y)]) }); }
     }
-    const v = f.view, vs = [Math.round(v.x), Math.round(v.y), Math.round(f.W / v.z), Math.round(f.H / v.z), f.cur].join();
+    const v = f.view, R = frOn ? frRect(f.W, f.H) : { x: 0, y: 0, w: f.W, h: f.H };
+    const vx = v.x + R.x / v.z, vy = v.y + R.y / v.z, vw = R.w / v.z, vh = R.h / v.z;
+    const vs = [Math.round(vx), Math.round(vy), Math.round(vw), Math.round(vh), f.cur].join();
     if (vs !== lastView) {
       lastView = vs; clearTimeout(SXL.vT);
-      lastViewMsg = { t: "view", x: v.x, y: v.y, w: f.W / v.z, h: f.H / v.z };
+      lastViewMsg = { t: "view", x: vx, y: vy, w: vw, h: vh };
       const vm = lastViewMsg;
       SXL.vT = setTimeout(() => net && net.ready && net.send(vm), 120);
     }
   },
 };
+SXL.overlay = (c, v, W, H) => {
+  if (!frOn) return;
+  const R = frRect(W, H), rr = 12;
+  c.save();
+  c.fillStyle = "rgba(20,20,28,.16)"; c.beginPath(); c.rect(0, 0, W, H); c.rect(R.x, R.y, R.w, R.h); c.fill("evenodd");
+  c.setLineDash([8, 6]); c.strokeStyle = "#e6007e"; c.lineWidth = 2; c.strokeRect(R.x, R.y, R.w, R.h); c.setLineDash([]);
+  c.font = "700 13px Cairo, Tahoma, sans-serif"; const t = "✥ التلاميذ يشوفو هذا", tw = c.measureText(t).width + 24;
+  c.fillStyle = "#e6007e"; c.beginPath(); c.roundRect ? c.roundRect(R.x + R.w / 2 - tw / 2, R.y - 28, tw, 26, rr) : c.rect(R.x + R.w / 2 - tw / 2, R.y - 28, tw, 26); c.fill();
+  c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.fillText(t, R.x + R.w / 2, R.y - 15);
+  c.fillStyle = "#fff"; c.strokeStyle = "#e6007e"; c.lineWidth = 2; c.fillRect(R.x + R.w - 9, R.y + R.h - 9, 18, 18); c.strokeRect(R.x + R.w - 9, R.y + R.h - 9, 18, 18);
+  c.restore();
+};
+(() => {
+  const cv = document.getElementById("cv");
+  let drag = null;
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, W: r.width, H: r.height }; };
+  cv.addEventListener("pointerdown", (e) => {
+    if (!frOn) return;
+    const p = pos(e), R = frRect(p.W, p.H);
+    const onMove = p.y > R.y - 30 && p.y < R.y && Math.abs(p.x - (R.x + R.w / 2)) < 90;
+    const onSize = Math.abs(p.x - (R.x + R.w)) < 16 && Math.abs(p.y - (R.y + R.h)) < 16;
+    if (!onMove && !onSize) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    drag = { id: e.pointerId, mode: onMove ? "m" : "s", sx: p.x, sy: p.y, R };
+  }, true);
+  cv.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    e.stopImmediatePropagation();
+    const p = pos(e), R = drag.R;
+    if (drag.mode === "m") { FR.x = R.x + p.x - drag.sx; FR.y = R.y + p.y - drag.sy; FR.w = R.w; }
+    else { FR.x = R.x; FR.y = R.y; FR.w = Math.max(240, R.w + (p.x - drag.sx)); }
+    SXE.redraw();
+  }, true);
+  const end = (e) => { if (drag && e.pointerId === drag.id) { e.stopImmediatePropagation(); drag = null; frSave(); SXE.redraw(); } };
+  cv.addEventListener("pointerup", end, true); cv.addEventListener("pointercancel", end, true);
+})();
 window.SXL = SXL;
 // the laser needs frames even when nothing else moves
 setInterval(() => { if (net && net.ready) SXE.redraw(); }, 250);
@@ -218,6 +271,7 @@ function stopMic() {
   S.mic = null; ui();
 }
 $("#lMic").onclick = () => (S.mic ? stopMic() : startMic());
+$("#lFr").onclick = () => { frOn = !frOn; frSave(); ui(); SXE.redraw(); SXE.toast(frOn ? "التلاميذ يشوفو غير واش داخل الإطار" : "التلاميذ يشوفو الشاشة كاملة"); };
 
 /* ---------- questions panel ---------- */
 $("#lChat").onclick = () => { $("#lp").classList.toggle("open"); document.body.classList.toggle("lpo", $("#lp").classList.contains("open")); seenQ = QS.length; ui(); };
@@ -259,6 +313,7 @@ function ui() {
   $("#lQn").textContent = unseen;
   $("#lQn2").textContent = fresh ? "(" + fresh + ")" : "";
   $("#lPn").textContent = PPL.length;
+  $("#lFr").classList.toggle("on", frOn);
   $("#lOpen").classList.toggle("on", CHAT);
   $("#lOpenS").textContent = CHAT ? "مفتوح: الكل يشوف الرسائل بالأسماء" : "مسكّر: الأسئلة توصلك أنت برك";
   document.querySelectorAll("#lp [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === TAB));
