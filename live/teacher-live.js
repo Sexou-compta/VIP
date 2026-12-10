@@ -59,7 +59,6 @@ $("#stage").insertAdjacentHTML("beforeend", `<div id="lbar">
   <button id="lGo" title="البث المباشر"><span class="dot" id="lDot"></span>${ic(I.live)}<span id="lGoT">ابدأ البث</span></button>
   <button id="lMic" class="mic" disabled title="الميكرو">${ic(I.micoff)}<span>الميكرو</span></button>
   <button id="lChat" title="الأسئلة والشات">${ic(I.chat)}<span>الأسئلة</span><i class="bd" id="lQn" style="display:none">0</i></button>
-  <button id="lFr" title="إطار التلاميذ: هذا واش يشوفو">${ic(I.frame)}<span>إطار التلاميذ</span></button>
   <button id="lPpl" title="الحاضرين">${ic(I.ppl)}<i class="bd" id="lPn" style="background:#333">0</i></button>
 </div>`);
 document.body.insertAdjacentHTML("beforeend", `<aside id="lp">
@@ -154,7 +153,7 @@ function syncNow() {
 // إطار التلاميذ: مستطيل ثابت في الشاشة، التلاميذ يشوفو واش تحتو برك
 const RATIO = 2.2;
 let FR = null; try { FR = JSON.parse(localStorage.getItem("sxl_frame") || "null"); } catch (_) {}
-let frOn = !!(FR && FR.v2 && FR.on);
+let frOn = false;
 function frRect(W, H) {
   if (!FR || !FR.w) FR = { on: frOn, x: W * 0.15, w: W * 0.7 };
   let w = Math.max(240, Math.min(FR.w, W - 20, (H - 70) * RATIO)), h = w / RATIO;
@@ -271,7 +270,7 @@ function stopMic() {
   S.mic = null; ui();
 }
 $("#lMic").onclick = () => (S.mic ? stopMic() : startMic());
-$("#lFr").onclick = () => { frOn = !frOn; frSave(); ui(); SXE.redraw(); SXE.toast(frOn ? "التلاميذ يشوفو غير واش داخل الإطار" : "التلاميذ يشوفو الشاشة كاملة"); };
+if (0) $("#lFr").onclick = () => { frOn = !frOn; frSave(); ui(); SXE.redraw(); SXE.toast(frOn ? "التلاميذ يشوفو غير واش داخل الإطار" : "التلاميذ يشوفو الشاشة كاملة"); };
 
 /* ---------- questions panel ---------- */
 $("#lChat").onclick = () => { $("#lp").classList.toggle("open"); document.body.classList.toggle("lpo", $("#lp").classList.contains("open")); seenQ = QS.length; ui(); };
@@ -313,7 +312,6 @@ function ui() {
   $("#lQn").textContent = unseen;
   $("#lQn2").textContent = fresh ? "(" + fresh + ")" : "";
   $("#lPn").textContent = PPL.length;
-  $("#lFr").classList.toggle("on", frOn);
   $("#lOpen").classList.toggle("on", CHAT);
   $("#lOpenS").textContent = CHAT ? "مفتوح: الكل يشوف الرسائل بالأسماء" : "مسكّر: الأسئلة توصلك أنت برك";
   document.querySelectorAll("#lp [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === TAB));

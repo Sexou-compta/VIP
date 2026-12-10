@@ -92,8 +92,8 @@ form button:disabled,textarea:disabled{opacity:.5}
 </div>
 <audio id="au" autoplay playsinline></audio>
 
-<script src="render.js?v=7"></script>
-<script src="net.js?v=7"></script>
+<script src="render.js?v=8"></script>
+<script src="net.js?v=8"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -155,7 +155,7 @@ function onMsg(m) {
     case "asset": SX_ASSETS[m.id] = m.d; dirty = true; break;
     case "draft": draft = m.o; if (m.o) refollow(); dirty = true; break;
     case "laser": { refollow(); const now = performance.now(), n = m.pts.length; m.pts.forEach((p, i) => laser.push({ x: p[0], y: p[1], t: now - (n - 1 - i) * 12 })); break; }
-    case "view": { const moved = !tv || Math.abs(m.x - tv.x) > 3 || Math.abs(m.y - tv.y) > 3 || Math.abs(m.w - tv.w) > 3; tv = m; if (follow) fit(); else if (moved) refollow(); break; }
+    case "view": { const moved = !tv || Math.abs(m.x - tv.x) > 3 || Math.abs(m.y - tv.y) > 3 || Math.abs(m.w - tv.w) > 3; tv = m; if (follow) fit(); break; }
     case "audio": AUDIO = m.a; syncAudio(); break;
     case "chat": CHAT = m.open; chatUi(); break;
     case "feed": FEED.push(m.m); if (FEED.length > 200) FEED.shift(); if ($("#chat").classList.contains("min")) { unread++; } chatUi(true); break;
@@ -175,6 +175,7 @@ function resize() {
 const ro = new ResizeObserver(resize); ro.observe(stage);
 function fit() {
   if (!W) return;
+  { const S = SX_SHEET, z = Math.max(0.05, Math.min(W / (S.w + 16), H / (S.h + 16))); view = { z, x: S.x + S.w / 2 - W / z / 2, y: S.y + S.h / 2 - H / z / 2 }; dirty = true; return; }
   if (!tv) { const pg = board.pages[board.cur]; if (!pg || !pg.objs.length) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const o of pg.objs) { const r = bbox(o); a = Math.min(a, r.x); b = Math.min(b, r.y); c = Math.max(c, r.x + r.w); d = Math.max(d, r.y + r.h); } const z = Math.min(W / (c - a + 40), H / (d - b + 40)); view = { z, x: (a + c) / 2 - W / z / 2, y: (b + d) / 2 - H / z / 2 }; dirty = true; return; }
   const z = Math.max(0.1, Math.min(W / tv.w, H / tv.h));
   view = { z, x: tv.x + tv.w / 2 - W / z / 2, y: tv.y + tv.h / 2 - H / z / 2 };
@@ -184,7 +185,7 @@ function draw() {
   const pg = board.pages[board.cur], v = view;
   ctx.setTransform(dpr * v.z, 0, 0, dpr * v.z, -v.x * v.z * dpr, -v.y * v.z * dpr);
   drawBg(ctx, pg ? pg.bg : "white", v.x, v.y, W / v.z, H / v.z, 1 / v.z);
-  stage.style.background = pg && pg.bg === "dark" ? "#16181b" : "#fff";
+  stage.style.background = pg && pg.bg === "dark" ? "#0b0c0e" : "#c9ced8";
   if (pg) for (const o of pg.objs) if (!o.hid) drawObj(ctx, o);
   if (draft && draft.t !== "spot") drawObj(ctx, draft);
   drawSpot(ctx, draft && draft.t === "spot" ? draft : pg && pg.spot, v.x, v.y, W / v.z, H / v.z, v.z);

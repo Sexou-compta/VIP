@@ -52,7 +52,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
   <button class="tb" id="undo" title="رجوع (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/></svg></button>
   <button class="tb" id="redo" title="إعادة (Ctrl+Y)"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 000 10h3"/></svg></button>
   <button class="tb" id="zOut" title="تصغير" aria-label="تصغير"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-  <button class="tb" id="zoom" title="رجوع لـ 100%">100%</button>
+  <button class="tb" id="zoom" title="الورقة كاملة">100%</button>
   <button class="tb" id="zIn" title="تكبير" aria-label="تكبير"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="tb" id="menuBtn" title="القائمة"><svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
 </header>
@@ -130,7 +130,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <input type="file" id="fPdf" accept="application/pdf" hidden>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 
-<script src="render.js?v=7"></script>
+<script src="render.js?v=8"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -162,7 +162,7 @@ const svg=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 let doc,tool='pen',color='#111111',sizeI=1,sel=null,draft=null,act=null,editing=null;
 let undoS=[],redoS=[],dirty=true,W=0,H=0,dpr=1,laser=[],spaceDown=false,lastTap={t:0,o:null};
 let firstFit=false,uid=1;const nid=()=>Date.now().toString(36)+(uid++);
-const newPage=bg=>({bg:bg||'grid',objs:[],view:{x:0,y:0,z:1}});
+const newPage=bg=>({bg:bg||'grid',objs:[],view:{x:0,y:0,z:1,fresh:1}});
 const P=()=>doc.pages[doc.cur],V=()=>P().view;
 const isDark=()=>P().bg==='dark';
 
@@ -189,7 +189,9 @@ function xform(o,ox,oy,sx,sy,dx,dy){
 }
 
 /* ---------- drawing ---------- */
+function fitSheet(){const p=P(),S=SX_SHEET;if(!W)return;const z=clamp(Math.min(W/(S.w+80),H/(S.h+80)));p.view={z,x:S.x+S.w/2-W/z/2,y:S.y+S.h/2-H/z/2};dirty=true;if(typeof ui==='function')ui()}
 function draw(){
+ if(V().fresh&&W)fitSheet();
  const v=V(),p=P();
  ctx.setTransform(dpr*v.z,0,0,dpr*v.z,-v.x*v.z*dpr,-v.y*v.z*dpr);
  drawBg(ctx,p.bg,v.x,v.y,W/v.z,H/v.z,1/v.z);
@@ -203,7 +205,7 @@ function draw(){
   ctx.fillStyle='#fff';ctx.fillRect(a.x+b.w*v.z-2,a.y+b.h*v.z-2,14,14);ctx.strokeRect(a.x+b.w*v.z-2,a.y+b.h*v.z-2,14,14)}
  if(window.SXL&&SXL.overlay)SXL.overlay(ctx,v,W,H);
 }
-function resize(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(window.devicePixelRatio||1,2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';if(firstFit&&W>0&&doc){firstFit=false;if(W<700)fitView()}dirty=true}
+function resize(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(window.devicePixelRatio||1,2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';if(firstFit&&W>0&&doc){firstFit=false;fitSheet()}dirty=true}
 const ro=new ResizeObserver(resize);ro.observe(stage);
 
 /* ---------- history and saving ---------- */
@@ -306,8 +308,8 @@ const TPL=[{"k": "journal", "g": "أعمال نهاية السنة", "n": "قي�
 function insertTable(k){
  const t=TPL.find(x=>x.k===k),v=V();
  const o={t:'table',id:nid(),title:t.title,cw:t.cw.map(w=>Math.round(w*.85)),cells:t.cells.map(r=>r.slice()),rh:34,fs:TBF[1],c:isDark()?'#f3f3f6':'#1a1a1a'};
- const s=tSize(o);if(s.w>W/v.z*.95){const z=clamp(W*.95/s.w),cx=v.x+W/v.z/2,cy=v.y+H/v.z/2;v.z=z;v.x=cx-W/z/2;v.y=cy-H/z/2}
- o.x=v.x+W/v.z/2-s.w/2;o.y=v.y+H/v.z/2-s.h/2;if(s.h>H/v.z*.9)o.y=v.y+30/v.z;
+ const S=SX_SHEET;let s=tSize(o);if(s.w>S.w-40){const k=(S.w-40)/s.w;o.cw=o.cw.map(w=>w*k);o.fs=Math.max(10,o.fs*k)}s=tSize(o);
+ o.x=S.x+S.w/2-s.w/2;o.y=Math.max(S.y+30,Math.min(v.y+H/v.z/2-s.h/2,S.y+S.h-s.h-20));
  pushHist();P().objs.push(o);setTool('select');sel=o;close();dirty=true;save();ui();
  tableEditor(o,true);
 }
@@ -336,7 +338,7 @@ function openEdit(o){if(o.t==='text'){setTool('select');editText(o,false)}else i
 
 /* ---------- images and PDF ---------- */
 function readImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{let w=i.naturalWidth,h=i.naturalHeight,k=Math.min(1,1600/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res({src:c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.82),w:c.width,h:c.height})};i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
-function addImage(im){const v=V(),k=Math.min(1,(W/v.z*.7)/im.w,(H/v.z*.7)/im.h),w=im.w*k,h=im.h*k;const o={t:'img',id:nid(),src:im.src,x:v.x+W/v.z/2-w/2,y:v.y+H/v.z/2-h/2,w,h,c:'#000'};pushHist();P().objs.push(o);setTool('select');sel=o;dirty=true;save();ui()}
+function addImage(im){const v=V(),S=SX_SHEET,k=Math.min((S.w-60)/im.w,(S.h-60)/im.h,2),w=im.w*k,h=im.h*k;const o={t:'img',id:nid(),src:im.src,x:S.x+S.w/2-w/2,y:Math.max(S.y+30,Math.min(v.y+H/v.z/2-h/2,S.y+S.h-h-30)),w,h,c:'#000'};pushHist();P().objs.push(o);setTool('select');sel=o;dirty=true;save();ui()}
 $('#fImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{addImage(await readImg(f))}catch(_){toast('ما قدرناش نقراو الصورة')}};
 const loadS=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
@@ -348,7 +350,7 @@ $('#fPdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
    const pg=await pdf.getPage(n),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1400/v1.width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
    const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise;
    if(!(n===1&&P().objs.length===0)){doc.pages.splice(doc.cur+1,0,newPage('white'));doc.cur++}
-   const h=1000*vp.height/vp.width;P().objs.push({t:'img',id:nid(),src:c.toDataURL('image/jpeg',.8),x:0,y:0,w:1000,h,c:'#000'});fitView()}
+   const S=SX_SHEET,r=vp.height/vp.width,w=Math.min(S.w,S.h/r),h=w*r;P().objs.push({t:'img',id:nid(),src:c.toDataURL('image/jpeg',.8),x:S.x+(S.w-w)/2,y:S.y+(S.h-h)/2,w,h,c:'#000'});fitSheet()}
   toast(`تم: ${pdf.numPages} صفحة`);sel=null;dirty=true;save();ui()}
  catch(err){toast('ما قدرناش نفتحو هذا الملف PDF')}};
 function fitView(){const p=P();if(!p.objs.length){p.view={x:0,y:0,z:1};return}let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const o of p.objs){const r=bbox(o);a=Math.min(a,r.x);b=Math.min(b,r.y);c=Math.max(c,r.x+r.w);d=Math.max(d,r.y+r.h)}const z=clamp(Math.min(W/(c-a+60),H/(d-b+60)));p.view={z,x:(a+c)/2-W/z/2,y:(b+d)/2-H/z/2};dirty=true}
@@ -379,7 +381,7 @@ $('#bgBtn').onclick=()=>{pushHist();const p=P(),nb=BGORD[(BGORD.indexOf(p.bg)+1)
  dirty=true;save();ui();toast('الخلفية: '+BGS[nb])};
 $('#showAll').onclick=()=>{pushHist();P().objs.forEach(o=>delete o.hid);dirty=true;save();ui()};
 $('#undo').onclick=undo;$('#redo').onclick=redo;
-$('#zoom').onclick=()=>zoomAt(W/2,H/2,1);
+$('#zoom').onclick=()=>fitSheet();
 $('#zIn').onclick=()=>zoomAt(W/2,H/2,V().z*1.2);$('#zOut').onclick=()=>zoomAt(W/2,H/2,V().z/1.2);
 
 /* ---------- menu, modal, toast ---------- */
@@ -483,7 +485,7 @@ setTool('pen');
 (function loop(){if(dirty||laser.length){dirty=false;draw()}requestAnimationFrame(loop)})();
 }
 </script>
-<script src="net.js?v=7"></script>
-<script src="teacher-live.js?v=7"></script>
+<script src="net.js?v=8"></script>
+<script src="teacher-live.js?v=8"></script>
 </body>
 </html>
