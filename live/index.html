@@ -29,6 +29,9 @@ header .t small{color:var(--mut);font-size:12px}
 #snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #stage{position:relative;overflow:hidden;background:#fff}
 #cv{position:absolute;inset:0;touch-action:none;display:block}
+#rot{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:22px;background:rgba(17,17,17,.92);color:#fff;font-size:14px;font-weight:700;z-index:2;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#rot.on{display:flex}#rot svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}#rot button{color:var(--mut);font-size:18px;padding:0 4px}
+@media (orientation:landscape){#rot.on{display:none}}
 #follow{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:none;height:42px;padding:0 16px;border-radius:21px;background:#111;color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:2;white-space:nowrap}
 #ov{position:absolute;inset:0;display:none;place-items:center;padding:20px;background:rgba(10,9,7,.88);z-index:3;text-align:center}
 #ov.on{display:grid}
@@ -77,6 +80,7 @@ form button:disabled,textarea:disabled{opacity:.5}
   </header>
   <main id="stage">
     <canvas id="cv"></canvas>
+    <div id="rot"><svg viewBox="0 0 24 24"><path d="M7 3h6a2 2 0 012 2v6M5 9v10a2 2 0 002 2h10a2 2 0 002-2v-4a2 2 0 00-2-2H7M17 3l2 2-2 2M19 5h-3"/></svg><span>دوّر الهاتف بالعرض باش تشوف السبورة كبيرة</span><button id="rotX" aria-label="غلق">×</button></div>
     <button id="follow">رجوع لعرض الأستاذ</button>
     <div id="ov" class="on"><div class="c" id="ovc"><div class="ring"></div><h2>جاري الاتصال…</h2></div></div>
   </main>
@@ -218,6 +222,10 @@ cv.addEventListener("wheel", (e) => {
   const wx = s.x / view.z + view.x, wy = s.y / view.z + view.y; view = { z, x: wx - s.x / z, y: wy - s.y / z }; unfollow(); dirty = true;
 }, { passive: false });
 $("#follow").onclick = () => { clearTimeout(idleT); refollow(); };
+let rotOff = false;
+function rotUi() { $("#rot").classList.toggle("on", LIVE && joined && !rotOff && innerWidth < 700); }
+$("#rotX").onclick = () => { rotOff = true; rotUi(); };
+setInterval(rotUi, 1500);
 
 /* ---------- voice ---------- */
 const AUTH = () => ({ "X-Code": CODE, "X-Device": DEV });
