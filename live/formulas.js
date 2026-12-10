@@ -105,9 +105,34 @@ function sxCard(lesson, title, lines) {
  return { src: c.toDataURL('image/png'), w: W / S, h: H / S };
 }
 
+/* a single formula, drawn as one compact strip */
+function sxLine(t) {
+ const S = 2, c = document.createElement('canvas'), x = c.getContext('2d'), font = `700 ${22 * S}px Cairo, Tahoma, sans-serif`;
+ t = t.replace(/←/g, '→'); x.font = font;
+ const segs = t.match(/[؀-ۿ]+(?:[\s؀-ۿ]*[؀-ۿ])?|[^؀-ۿ]+/g) || [];
+ const ws = segs.map(g => x.measureText(g).width), tw = ws.reduce((a, b) => a + b, 0), padX = 18 * S, h = 48 * S;
+ c.width = Math.ceil(tw + padX * 2); c.height = h;
+ x.fillStyle = '#fde8f3'; x.beginPath(); const r = 10 * S, w = c.width;
+ x.moveTo(r, 0); x.arcTo(w, 0, w, h, r); x.arcTo(w, h, 0, h, r); x.arcTo(0, h, 0, 0, r); x.arcTo(0, 0, w, 0, r); x.closePath(); x.fill();
+ x.fillStyle = '#e6007e'; x.fillRect(w - 5 * S, 8 * S, 5 * S, h - 16 * S);
+ x.font = font; x.fillStyle = '#16181b'; x.textBaseline = 'middle'; let px = padX;
+ segs.forEach((g, k) => { const ar = /[؀-ۿ]/.test(g); x.direction = ar ? 'rtl' : 'ltr'; x.textAlign = ar ? 'right' : 'left';
+  x.fillText(g, ar ? px + ws[k] : px, h / 2 + S); px += ws[k] });
+ return { src: c.toDataURL('image/png'), w: c.width / S, h: h / S };
+}
+function sxPlace(im, k) {
+ const E = window.SXE, V = E.V, W = E.W, H = E.H, S = SX_SHEET, v = V(), w = im.w * k, h = im.h * k;
+ const cx = Math.max(S.x + w / 2 + 20, Math.min(v.x + W / v.z / 2, S.x + S.w - w / 2 - 20));
+ const cy = Math.max(S.y + h / 2 + 20, Math.min(v.y + H / v.z / 2, S.y + S.h - h / 2 - 20));
+ const o = { t: 'img', id: E.nid(), src: im.src, x: cx - w / 2, y: cy - h / 2, w, h, c: '#000', fx: 1 };
+ const objs = E.doc.pages[E.doc.cur].objs; let n = 0;
+ while (n < 20 && objs.some(q => q.fx && Math.abs(q.y - o.y) < h * 0.8 && q.x < o.x + w && o.x < q.x + q.w)) { o.y += h + 8; n++ }
+ E.add(o);
+}
+function sxInsertLine(li, fi, j) { sxPlace(sxLine(SX_FORMULAS[li].f[fi][1][j]), 1.25) }
 function sxInsertFormula(li, fi) {
- const E = window.SXE, V = E.V, W = E.W, H = E.H, nid = E.nid;
- const L = SX_FORMULAS[li], F = L.f[fi], im = sxCard(L.n, F[0], F[1]);
+ const L = SX_FORMULAS[li], F = L.f[fi]; sxPlace(sxCard(L.n, F[0], F[1]), 1.25); return;
+ const E = window.SXE, V = E.V, W = E.W, H = E.H, nid = E.nid, im = null;
  const S = SX_SHEET, v = V(), k = 1.25, w = im.w * k, h = im.h * k;
  const cx = Math.max(S.x + w / 2 + 20, Math.min(v.x + W / v.z / 2, S.x + S.w - w / 2 - 20));
  const cy = Math.max(S.y + h / 2 + 20, Math.min(v.y + H / v.z / 2, S.y + S.h - h / 2 - 20));
@@ -127,16 +152,18 @@ function sxFormulaList(li) {
  const { modal, svg, $ } = window.SXE;
  const L = SX_FORMULAS[li], esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
  modal(L.n, `<button class="mi" data-back="1" style="color:var(--mu)">${svg('M9 6l6 6-6 6')}<span>رجوع للدروس</span></button>` +
-  L.f.map((F, i) => `<button class="mi fxi" data-f="${i}"><span><b>${esc(F[0])}</b><small dir="auto">${esc(F[1].filter(s => !s.startsWith('·')).join('  •  '))}</small></span></button>`).join(''), '');
+  L.f.map((F, i) => `<div class="fxg"><b>${esc(F[0])}</b><button class="fxall" data-f="${i}">البطاقة كاملة</button></div>` +
+   F[1].map((t, j) => t.startsWith('·') ? '' : `<button class="mi fxl" data-f="${i}" data-j="${j}"><span dir="ltr">${(t.replace(/←/g, '→').match(/[\u0600-\u06FF]+(?:[\s\u0600-\u06FF]*[\u0600-\u06FF])?|[^\u0600-\u06FF]+/g) || []).map(g => `<bdi>${esc(g)}</bdi>`).join('')}</span></button>`).join('')).join(''), '');
  $('#boxB').onclick = e => { if (e.target.closest('[data-back]')) return sxFormulaLessons();
-  const b = e.target.closest('[data-f]'); if (b) sxInsertFormula(li, +b.dataset.f) };
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  if (b.dataset.j != null) sxInsertLine(li, +b.dataset.f, +b.dataset.j); else sxInsertFormula(li, +b.dataset.f) };
 }
 
 (function () {
  const { ICON, svg } = window.SXE;
  ICON.fx = 'M18 5H6l6 7-6 7h12';
  const st = document.createElement('style');
- st.textContent = '.fxi span{display:flex;flex-direction:column;gap:3px;min-width:0}.fxi small{margin:0!important;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+ st.textContent = '.fxg{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 10px 4px;color:var(--mag2);font-size:14px}.fxall{font-size:12.5px;color:var(--mu);border:1px solid #3a3a42;border-radius:14px;padding:3px 10px}.fxl{font-size:15px;padding:9px 12px;justify-content:flex-end}.fxl span{text-align:left;width:100%;white-space:pre-wrap}.fxi span{display:flex;flex-direction:column;gap:3px;min-width:0}.fxi small{margin:0!important;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
  document.head.appendChild(st);
  const t = document.getElementById('rTbl'); if (!t) return;
  const b = document.createElement('button'); b.className = 'tb'; b.id = 'rFx'; b.title = 'القوانين'; b.setAttribute('aria-label', 'القوانين');
