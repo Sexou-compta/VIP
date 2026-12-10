@@ -130,7 +130,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <input type="file" id="fPdf" accept="application/pdf" hidden>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 
-<script src="render.js?v=13"></script>
+<script src="render.js?v=14"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -492,12 +492,13 @@ if(!doc){firstFit=true;doc={pages:[newPage('grid')],cur:0};const p=doc.pages[0];
 }
 document.fonts&&document.fonts.load('16px Cairo').then(()=>document.fonts.load('700 16px Cairo')).then(()=>dirty=true).catch(()=>{});
 SX_onImg=()=>dirty=true;
-window.SXE={get doc(){return doc},get W(){return W},get H(){return H},redraw(){dirty=true},toast,modal,close,bbox:o=>bbox(o)};
+window.SXE={get doc(){return doc},get W(){return W},get H(){return H},redraw(){dirty=true},toast,modal,close,bbox:o=>bbox(o),svg,ICON,V,nid,$,add(o){pushHist();P().objs.push(o);setTool('select');sel=o;close();dirty=true;save();ui()}};
 setTool('pen');
 (function loop(){if(dirty||laser.length){dirty=false;draw()}requestAnimationFrame(loop)})();
 }
 </script>
-<script src="net.js?v=13"></script>
-<script src="teacher-live.js?v=13"></script>
+<script src="formulas.js?v=14"></script>
+<script src="net.js?v=14"></script>
+<script src="teacher-live.js?v=14"></script>
 </body>
 </html>
