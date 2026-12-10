@@ -19,7 +19,7 @@ tag = "v1"
 new_sqlite_classes = ["LiveRoom"]
 
 [vars]
-RTC_APP_ID = "926d07e658c240fb5b774a800fd06937"
+RTC_APP_ID = "68a5db6b0c9e437e85cb73cf80202a19"
 
 # الأسرار (تتحط في Cloudflare برك، ماشي هنا):
 #   ADMIN_PASSWORD = نفس كلمة السر تاع VIP
