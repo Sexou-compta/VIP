@@ -130,7 +130,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <input type="file" id="fPdf" accept="application/pdf" hidden>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 
-<script src="render.js?v=8"></script>
+<script src="render.js?v=9"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -189,7 +189,7 @@ function xform(o,ox,oy,sx,sy,dx,dy){
 }
 
 /* ---------- drawing ---------- */
-function fitSheet(){const p=P(),S=SX_SHEET;if(!W)return;const z=clamp(Math.min(W/(S.w+80),H/(S.h+80)));p.view={z,x:S.x+S.w/2-W/z/2,y:S.y+S.h/2-H/z/2};dirty=true;if(typeof ui==='function')ui()}
+function fitSheet(){const p=P(),S=SX_SHEET;if(!W)return;const z=clamp(Math.min(W/(S.w+60),2));p.view={z,x:S.x+S.w/2-W/z/2,y:S.y-20/z};dirty=true;if(typeof ui==='function')ui()}
 function draw(){
  if(V().fresh&&W)fitSheet();
  const v=V(),p=P();
@@ -471,6 +471,7 @@ stage.addEventListener('drop',async e=>{e.preventDefault();const f=e.dataTransfe
 
 /* ---------- start ---------- */
 doc=load();
+if(doc)doc.pages.forEach(p=>{p.view=Object.assign({},p.view,{fresh:1})});
 if(!doc){firstFit=true;doc={pages:[newPage('grid')],cur:0};const p=doc.pages[0];
  p.objs.push({t:'text',id:nid(),x:40,y:40,s:'مرحبا بيك في سبورة SeXou',c:'#e6007e',fs:40,b:true});
  p.objs.push({t:'text',id:nid(),x:40,y:110,s:'جرّب الأدوات في الشريط، ولمّا تكمّل: القائمة ← مسح الصفحة',c:'#111111',fs:22});
@@ -485,7 +486,7 @@ setTool('pen');
 (function loop(){if(dirty||laser.length){dirty=false;draw()}requestAnimationFrame(loop)})();
 }
 </script>
-<script src="net.js?v=8"></script>
-<script src="teacher-live.js?v=8"></script>
+<script src="net.js?v=9"></script>
+<script src="teacher-live.js?v=9"></script>
 </body>
 </html>
