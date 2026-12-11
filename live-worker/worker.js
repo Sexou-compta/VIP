@@ -44,7 +44,42 @@ async function ensure(env) {
   if (schemaOk) return;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS live_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, started_at TEXT, ended_at TEXT)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS live_attendance (session_id INTEGER, student_id INTEGER, name TEXT, grp TEXT, first_join TEXT, last_seen TEXT, PRIMARY KEY (session_id, student_id))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS live_news (id INTEGER PRIMARY KEY AUTOINCREMENT, txt TEXT NOT NULL, grp TEXT NOT NULL DEFAULT '', until TEXT, created_at TEXT DEFAULT (datetime('now')))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS live_sched (grp TEXT PRIMARY KEY, txt TEXT NOT NULL)").run();
   schemaOk = true;
+}
+
+/* ---------- الإعلانات و التوقيت ---------- */
+const today = () => new Date(Date.now() + 3600e3).toISOString().slice(0, 10); // توقيت الجزائر
+async function newsForStudent(req, env) {
+  const st = await student(env, req.headers.get("X-Code"), req.headers.get("X-Device"));
+  if (!st) return json(req, { ok: false, error: "unauthorized" }, 401);
+  await ensure(env);
+  const sc = await env.DB.prepare("SELECT txt FROM live_sched WHERE grp = ?").bind(st.grp).first();
+  const n = await env.DB.prepare("SELECT id, txt, grp, created_at FROM live_news WHERE (grp = '' OR grp = ?) AND (until IS NULL OR until = '' OR until >= ?) ORDER BY id DESC LIMIT 10").bind(st.grp, today()).all();
+  return json(req, { ok: true, grp: st.grp, sched: sc ? sc.txt : "", news: n.results });
+}
+async function newsAdmin(req, env, path) {
+  if (!safeEqual(req.headers.get("X-Admin-Password") || "", env.ADMIN_PASSWORD)) return json(req, { ok: false, error: "unauthorized" }, 401);
+  await ensure(env);
+  const b = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  if (path === "/api/news/add") {
+    const txt = String(b.txt || "").trim().slice(0, 600), grp = String(b.grp || "").trim().toUpperCase().slice(0, 20);
+    const until = /^\d{4}-\d{2}-\d{2}$/.test(b.until || "") ? b.until : null;
+    if (!txt) return json(req, { ok: false, error: "missing" }, 400);
+    await env.DB.prepare("INSERT INTO live_news (txt, grp, until) VALUES (?,?,?)").bind(txt, grp, until).run();
+  } else if (path === "/api/news/del") {
+    await env.DB.prepare("DELETE FROM live_news WHERE id = ?").bind(Number(b.id) || 0).run();
+  } else if (path === "/api/sched/set") {
+    const grp = String(b.grp || "").trim().toUpperCase().slice(0, 20), txt = String(b.txt || "").trim().slice(0, 200);
+    if (!grp) return json(req, { ok: false, error: "missing" }, 400);
+    if (txt) await env.DB.prepare("INSERT INTO live_sched (grp, txt) VALUES (?,?) ON CONFLICT(grp) DO UPDATE SET txt = excluded.txt").bind(grp, txt).run();
+    else await env.DB.prepare("DELETE FROM live_sched WHERE grp = ?").bind(grp).run();
+  } else if (path !== "/api/news") return json(req, { ok: false, error: "not_found" }, 404);
+  const n = await env.DB.prepare("SELECT id, txt, grp, until, created_at FROM live_news ORDER BY id DESC").all();
+  const sc = await env.DB.prepare("SELECT grp, txt FROM live_sched ORDER BY grp").all();
+  const g = await env.DB.prepare("SELECT DISTINCT grp FROM students ORDER BY grp").all();
+  return json(req, { ok: true, news: n.results, sched: sc.results, groups: g.results.map((r) => r.grp), today: today() });
 }
 const room = (env) => env.ROOM.get(env.ROOM.idFromName("main"));
 
@@ -106,6 +141,8 @@ export default {
       }
       if (path.startsWith("/rtc/") && req.method === "POST") return rtcProxy(req, env, path, url);
       if (path === "/api/attendance") return attendanceApi(req, env, url);
+      if (path === "/news") return newsForStudent(req, env);
+      if (path === "/api/news" || path.startsWith("/api/news/") || path === "/api/sched/set") return newsAdmin(req, env, path);
       if (path === "/" || path === "/attendance") return new Response(ATT_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
       return json(req, { ok: false, error: "not_found" }, 404);
     } catch (e) {
