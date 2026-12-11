@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VIP Club · الإعلانات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:#0b0b0f;color:#eee}
+.bar{padding:14px;background:#14141c;border-bottom:2px solid #d4af37;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar h1{margin:0 0 0 auto;font-size:18px;color:#d4af37}
+main{max-width:720px;margin:auto;padding:14px}
+.card{background:#16161f;border:1px solid #2a2a36;border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16px;color:#d4af37}
+input,select,button,textarea{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #333;background:#0f0f15;color:#eee}
+textarea{width:100%;min-height:90px;resize:vertical}
+button{background:#d4af37;color:#111;border:0;font-weight:700;cursor:pointer}
+button.s{background:#2a2a36;color:#eee;font-weight:500;padding:6px 12px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mut{color:#888;font-size:13px}
+.n{border-bottom:1px solid #2a2a36;padding:10px 0;display:flex;gap:10px;align-items:flex-start}
+.n p{margin:0;flex:1;white-space:pre-wrap;line-height:1.7}
+.n.old p{opacity:.5}
+.g{display:flex;align-items:center;gap:8px;padding:6px 0}
+.g b{width:46px;color:#d4af37;direction:ltr;text-align:center}
+.g input{flex:1}
+#msg{color:#2ecc71;font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>📢 الإعلانات و التوقيت</h1>
+  <input id="pw" type="password" placeholder="كلمة السر">
+  <button id="load">دخول</button>
+</div>
+<main id="app" style="display:none">
+  <div id="msg"></div>
+  <div class="card">
+    <h2>إعلان جديد</h2>
+    <textarea id="txt" placeholder="مثلا: حصة السبت راهي في 10:30 بلاصة 09:00"></textarea>
+    <div class="row">
+      <label>لمن: <select id="grp"></select></label>
+      <label>يتمحى وحدو نهار: <input id="until" type="date"></label>
+    </div>
+    <div class="mut" style="margin-top:6px">إذا ما اخترتش نهار، الإعلان يبقى حتى تمحيه نتا.</div>
+    <div class="row"><button id="add">نشر الإعلان</button></div>
+  </div>
+  <div class="card">
+    <h2>الإعلانات</h2>
+    <div id="list"></div>
+  </div>
+  <div class="card">
+    <h2>توقيت الأفواج</h2>
+    <div class="mut">كل تلميذ يشوف غير التوقيت تاع الفوج تاعو. خلّي الخانة فارغة باش ما يبانش.</div>
+    <div id="sched" style="margin-top:8px"></div>
+    <div class="row"><button id="saveS">حفظ التوقيت</button></div>
+  </div>
+</main>
+<script>
+const API = "https://vip-live.abdelmalekilyes213.workers.dev";
+const DEF = { G1: "الجمعة 09:00", G2: "السبت 09:00", G3: "السبت 10:30", P: "الجمعة 15:00" };
+const $ = (id) => document.getElementById(id);
+let D = null;
+try { $("pw").value = sessionStorage.getItem("pw") || ""; } catch (e) {}
+function esc(s) { const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+function msg(t) { $("msg").textContent = t; setTimeout(() => { if ($("msg").textContent === t) $("msg").textContent = ""; }, 4000); }
+async function api(p, b) {
+  const r = await fetch(API + p, { method: b ? "POST" : "GET", headers: { "Content-Type": "application/json", "X-Admin-Password": $("pw").value }, body: b ? JSON.stringify(b) : undefined });
+  return r.json();
+}
+function show(d) {
+  D = d; $("app").style.display = "block";
+  try { sessionStorage.setItem("pw", $("pw").value); } catch (e) {}
+  const cur = $("grp").value;
+  $("grp").innerHTML = '<option value="">كل التلاميذ</option>' + d.groups.map((g) => '<option' + (g === cur ? " selected" : "") + '>' + esc(g) + '</option>').join("");
+  $("list").innerHTML = d.news.length ? d.news.map((n) => {
+    const old = n.until && n.until < d.today;
+    return '<div class="n' + (old ? " old" : "") + '"><p>' + esc(n.txt) + '<br><span class="mut">' + (n.grp ? "الفوج " + esc(n.grp) : "كل التلاميذ") +
+      " · " + esc(String(n.created_at).slice(0, 10)) + (n.until ? (old ? " · انتهى" : " · يتمحى نهار " + esc(n.until)) : "") + '</span></p>' +
+      '<button class="s" data-del="' + n.id + '">🗑 امحي</button></div>';
+  }).join("") : '<div class="mut">ما كاين حتى إعلان.</div>';
+  const have = Object.fromEntries(d.sched.map((x) => [x.grp, x.txt]));
+  $("sched").innerHTML = d.groups.map((g) => '<div class="g"><b>' + esc(g) + '</b><input data-g="' + esc(g) + '" value="' + esc(have[g] != null ? have[g] : (DEF[g] || "")) + '" placeholder="مثلا: السبت 09:00"></div>').join("") ||
+    '<div class="mut">ما كاين حتى فوج في VIP مزال.</div>';
+}
+async function load() {
+  try { const d = await api("/api/news"); if (!d.ok) { alert("كلمة السر غالطة"); return; } show(d); }
+  catch (e) { alert("ما كانش أنترنت ولا السيرفر ما وصلش."); }
+}
+$("load").onclick = load;
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") load(); });
+$("add").onclick = async () => {
+  const txt = $("txt").value.trim(); if (!txt) { alert("اكتب الإعلان"); return; }
+  const d = await api("/api/news/add", { txt, grp: $("grp").value, until: $("until").value });
+  if (d.ok) { $("txt").value = ""; $("until").value = ""; show(d); msg("✅ تنشر الإعلان"); } else alert("خطأ");
+};
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  if (!confirm("تمحي هذا الإعلان؟")) return;
+  const d = await api("/api/news/del", { id: +b.dataset.del }); if (d.ok) { show(d); msg("🗑 تمحى"); }
+});
+$("saveS").onclick = async () => {
+  let d = null;
+  for (const i of document.querySelectorAll("[data-g]")) d = await api("/api/sched/set", { grp: i.dataset.g, txt: i.value.trim() });
+  if (d && d.ok) { show(d); msg("✅ تحفظ التوقيت"); } else alert("خطأ");
+};
+if ($("pw").value) load();
+</script>
+</body>
+</html>
