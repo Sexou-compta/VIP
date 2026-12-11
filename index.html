@@ -271,7 +271,7 @@ async function route() {
       '<div class="hello"><h2>مرحبا ' + esc(USER.name.split(" ")[0]) + ' 👑</h2><span>' + esc(USER.name) + ' · ' + esc(USER.grp) + '</span></div>' +
       (DIKO_OPEN
         ? '<div class="diko" data-go="#/diko"><div class="ic av">' + DIKO_AVATAR + '</div><div class="lt"><b>المساعد Diko</b><small>سقسيه على الوحدة 8 و 9</small></div><span class="chev">‹</span></div>'
-        : '<div class="diko lock"><div class="ic av">' + DIKO_AVATAR + '</div><div class="lt"><b>المساعد Diko</b><small>قريبا</small></div><span>🔒</span></div>') +
+        : '') + /* Diko مخبي: ما يبان والو للتلاميذ حتى يولي DIKO_OPEN = true */
       '<a class="livec" id="livec" href="live/"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5zM7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M5 5a10 10 0 000 14M19 5a10 10 0 010 14"/></svg></div><div class="lt"><b>الحصة المباشرة</b><small id="lives">الحصة الأسبوعية مع الأستاذ</small></div><span class="tag">مباشر</span><span class="chev">‹</span></a>' +
       '<div class="sec">الدروس</div>' +
       LESSONS.map((l) => l.soon
